@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>小鎮斷網了|設計稿</title>
+<style>
+:root{--bg:#edf1ec;--paper:#fbfcf8;--ink:#1c2a2b;--mute:#566464;--line:#c9d2ca;--c1:#bf432e;--c2:#2c7656;--c3:#2a5f9f;--c4:#9a6700}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.75 "Noto Sans TC","Microsoft JhengHei",sans-serif;text-wrap:pretty}
+main{max-width:1040px;margin:0 auto;padding:48px 24px 80px}
+h1{font-size:clamp(36px,7vw,64px);line-height:1.15;margin:0 0 16px;font-weight:900}
+h2{font-size:28px;line-height:1.3;margin:72px 0 12px;font-weight:900}
+h3{font-size:19px;margin:0 0 4px}
+p{margin:0 0 14px;max-width:44em}
+.mute,small{color:var(--mute)}
+small{font-size:14px}
+code{font-family:Consolas,monospace;font-size:.94em}
+.scroll{overflow-x:auto}
+svg{display:block;width:100%;font-family:inherit}
+.map svg{min-width:780px}
+.screen{background:var(--paper);border:2px solid var(--ink);border-radius:6px;overflow:hidden;margin-top:20px}
+.bar{display:flex;gap:16px;justify-content:space-between;flex-wrap:wrap;padding:10px 18px;border-bottom:2px solid var(--ink);font-size:15px}
+.play{display:grid;grid-template-columns:1.7fr 1fr}
+.side{border-left:2px solid var(--ink);padding:18px}
+.side p{font-size:15px;line-height:1.65}
+.opt{border:1.5px solid var(--ink);border-radius:4px;padding:9px 12px;margin:8px 0;font-size:15px;display:flex;justify-content:space-between;gap:8px}
+.opt.on{background:var(--c2);border-color:var(--c2);color:#fff}
+.opt.off{color:var(--mute);border-style:dashed;border-color:var(--mute)}
+.msg{border-top:2px solid var(--ink);padding:14px 18px;font-size:16px}
+ol.steps{list-style:none;padding:0;margin:20px 0 0}
+ol.steps li{display:grid;grid-template-columns:9em 1fr;gap:20px;padding:14px 0;border-top:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;font-size:16px;line-height:1.6;min-width:720px}
+th,td{text-align:left;vertical-align:top;padding:11px 14px 11px 0;border-top:1px solid var(--line)}
+th{font-size:14px;color:var(--mute);border:0}
+td:first-child{white-space:nowrap;font-weight:700}
+tr.ch td{color:#fff;font-weight:700;padding:7px 12px;border:0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:40px}
+ul{margin:8px 0;padding-left:1.2em}
+li{margin:4px 0}
+.sw{display:flex;flex-wrap:wrap;margin:16px 0}
+.sw div{flex:1 1 130px;padding:34px 12px 10px;color:#fff;font-size:14px}
+.ask li{margin:14px 0}
+@media(max-width:720px){main{padding:28px 16px 60px}.play,.two{grid-template-columns:1fr}.side{border-left:0;border-top:2px solid var(--ink)}ol.steps li{grid-template-columns:1fr;gap:2px}}
+</style>
+</head>
+<body><main>
+<p class="mute">設計稿・還沒開始做遊戲・畫面與數字都是暫定</p>
+<h1>小鎮斷網了</h1>
+<p>你是小鎮新來的網路維修員。鎮上的網路壞了，居民一個接一個來求救。每修好一處，你就搞懂一個網路概念。修完整條路線，你就能說出「按下網址之後，到底發生了什麼事」。</p>
+<p class="mute">「維修員」和小鎮的設定是我提議的，可以換。</p>
+
+<h2>整個遊戲是一張路線圖</h2>
+<p>四條線對應你選的四個範圍，從家裡的網路一路接到遠方的網站。修好一站就亮一站，下一站才會開放。修過的站隨時可以回去重玩。</p>
+<div class="scroll map">
+<svg viewBox="0 0 980 340" role="img" aria-label="十四站的路線圖">
+<g fill="none" stroke-width="12" stroke-linecap="round">
+<path d="M110 80H415" stroke="var(--c1)"/>
+<path d="M415 80H870" stroke="var(--c2)"/>
+<path d="M870 80C1000 80 1000 240 870 240H545" stroke="var(--c3)"/>
+<path d="M545 240H110" stroke="var(--c4)"/>
+</g>
+<g font-size="16" font-weight="700">
+<text x="110" y="36" fill="var(--c1)">家裡線</text><text x="480" y="36" fill="var(--c2)">遠行線</text>
+<text x="870" y="198" text-anchor="middle" fill="var(--c3)">網站線</text><text x="480" y="198" text-anchor="middle" fill="var(--c4)">安全線</text>
+</g>
+<g id="st" text-anchor="middle" font-size="16"></g>
+</svg></div>
+
+<h2>玩的時候長這樣</h2>
+<p>以第 5 站「下一站往哪走」為例。左邊是看得到封包移動的地圖，右邊是你能動手的東西，下面是這次操作的結果。</p>
+<div class="screen">
+<div class="bar"><b>第 5 站 下一站往哪走</b><span>提示 ・ 名詞本 ・ 回路線圖</span></div>
+<div class="play">
+<svg viewBox="0 0 620 340" role="img" aria-label="路由示意圖:A 到 B 的線路斷了，封包改走 C">
+<g stroke="var(--ink)" stroke-width="4" fill="none">
+<path d="M80 170H200"/><path d="M200 170L330 75" stroke="var(--c1)" stroke-dasharray="7 9"/><path d="M330 75L460 170"/><path d="M200 170L330 265L460 170" stroke="var(--c2)" stroke-width="7"/><path d="M460 170H550"/></g>
+<path d="M254 111l22 22M276 111l-22 22" stroke="var(--c1)" stroke-width="6"/>
+<g fill="var(--paper)" stroke="var(--ink)" stroke-width="3"><rect x="42" y="146" width="62" height="48" rx="4"/><circle cx="200" cy="170" r="27"/><circle cx="330" cy="75" r="27"/><circle cx="330" cy="265" r="27"/><circle cx="460" cy="170" r="27"/><rect x="528" y="140" width="56" height="60" rx="4"/></g>
+<g text-anchor="middle" font-size="18" font-weight="700" fill="var(--ink)"><text x="200" y="177">A</text><text x="330" y="82">B</text><text x="330" y="272">C</text><text x="460" y="177">D</text></g>
+<g text-anchor="middle" font-size="15" fill="var(--ink)"><text x="73" y="220">阿嬤家</text><text x="556" y="226">照片網站</text><text x="215" y="104" fill="var(--c1)">線路斷了</text></g>
+<g transform="translate(262 217) rotate(36)"><rect x="-19" y="-13" width="38" height="26" fill="#f0c65a" stroke="var(--ink)" stroke-width="2.5"/><path d="M-19-13L0 3L19-13" fill="none" stroke="var(--ink)" stroke-width="2.5"/></g>
+</svg>
+<div class="side"><h3>你現在是路由器 A</h3><p>這個封包要去 <code>198.51.100.20</code>。你只需要決定交給哪個鄰居。</p>
+<div class="opt off"><span>交給 B</span><span>斷線</span></div><div class="opt on"><span>交給 C</span><span>已選</span></div></div>
+</div>
+<div class="msg">封包改走 C，正往 D 前進。你沒有規劃整條路，只選了下一站。</div>
+</div>
+
+<h2>每一站的節奏</h2>
+<p>先動手，再講名詞。你會先遇到問題、自己試出規則，最後才知道它叫什麼。</p>
+<ol class="steps">
+<li><b>有人求救</b><span>「照片傳到一半就不動了！」用一兩句話交代狀況。</span></li>
+<li><b>動手試</b><span>拖曳、連線或做選擇，然後把封包送出去。</span></li>
+<li><b>看它怎麼壞</b><span>選錯時，封包會真的走錯、掉落或被退回，並說明原因。可以馬上重試。</span></li>
+<li><b>揭曉名詞</b><span>「你剛才做的事，叫做<b>路由</b>。」名詞會收進名詞本。</span></li>
+<li><b>變化題</b><span>換一個情境再解一次，確認你懂的是道理，不只是記住答案。</span></li>
+</ol>
+
+<h2>十四站的內容</h2>
+<div class="scroll"><table><thead><tr><th>站</th><th>你要做的事</th><th>會學到</th></tr></thead><tbody id="lv"></tbody></table></div>
+
+<h2>遊戲規則</h2>
+<div class="two">
+<div><h3>卡住的時候</h3><ul><li>沒有生命值，也不倒數計時，錯了不扣分。</li><li>提示分三段：指出該看哪裡、說明規則、直接示範。</li><li>不需要背 IP 或打指令。</li></ul></div>
+<div><h3>分次玩</h3><ul><li>每站約 5 分鐘，全部大約 70 分鐘(估計值)。</li><li>每站完成就自動存在這個瀏覽器，清除瀏覽資料會一起消失。</li><li>隔天回來，先用一題快問快答喚醒記憶，可以跳過。</li></ul></div>
+</div>
+
+<h2>畫面風格</h2>
+<p>像印刷的交通路線圖：淺色底、粗線條、大字。2D 平面，因為重點是看清楚封包走到哪裡。四種顏色固定代表四條線，封包永遠是黃色信封。</p>
+<div class="sw"><div style="background:var(--c1)">家裡線</div><div style="background:var(--c2)">遠行線</div><div style="background:var(--c3)">網站線</div><div style="background:var(--c4)">安全線</div><div style="background:#f0c65a;color:var(--ink)">封包</div><div style="background:var(--ink)">文字與線框</div></div>
+
+<h2>這一版做到哪裡</h2>
+<div class="two">
+<div><h3>會做</h3><ul><li>十四站、名詞本、三段提示、自動存檔</li><li>一個 HTML 檔，離線也能玩</li><li>電腦和手機都能操作</li><li>簡單音效，可關閉</li></ul></div>
+<div><h3>先不做</h3><ul><li>帳號登入、排行榜</li><li>真的連線或掃描你的網路，全部都是模擬</li><li>路由協定(OSPF、BGP)、IPv6、Wi-Fi 細節</li><li>攻擊工具教學，安全線只教辨認與防守</li></ul></div>
+</div>
+
+<h2>想請你決定</h2>
+<ol class="ask">
+<li><b>「小鎮維修員」的設定可以嗎？</b> 也可以拿掉劇情，只留關卡。</li>
+<li><b>交通路線圖的風格合你的意嗎？</b></li>
+<li><b>十四站有沒有想刪、想加或想換順序的？</b></li>
+<li><b>先做哪些？</b> 我建議先做第 1 站和第 5 站讓你試玩，手感對了再做完其他站。</li>
+</ol>
+</main>
+<script>
+const C=[["家裡線：封包怎麼送到隔壁","var(--c1)",[
+["拆成小包","把一張照片切成幾包，貼上寄件和收件地址，再送出去","封包、標頭、為什麼要切開"],
+["兩種地址","在區域網路裡喊一聲「誰是這個 IP?」，找出該送給哪台裝置","IP、MAC、ARP、交換器"],
+["自己人還是外人","判斷收件人在不在同一區。在就直送，不在就交給閘道","子網路、遮罩、預設閘道"]]],
+["遠行線：封包怎麼到遠方","var(--c2)",[
+["出門換名牌","兩台裝置共用一個對外地址，你要讓回信回到對的那台","私有與公開 IP、連接埠、NAT"],
+["下一站往哪走","扮演路由器選下一站，再處理線路中斷和封包繞圈","路由表、改道、TTL"],
+["掉包了","先和對方打好招呼，再找出遺失的包裹重寄，並排回順序","TCP 三向交握、序號、確認、重傳"],
+["要快還是要準","幫視訊通話和檔案下載選傳輸方式，看看選錯的後果","UDP 與 TCP 的取捨"]]],
+["網站線：網頁怎麼打開","var(--c3)",[
+["查號台","從根伺服器一層層問到網址的 IP，第二次查時改用快取","DNS、網域階層、快取與過期"],
+["點餐與上菜","組出請求送給伺服器，再從回應判斷問題出在哪一邊","HTTP、GET 與 POST、狀態碼、API"],
+["記得我","修好一直忘記你登入的網站，再決定哪些檔案不用重抓","Cookie、登入狀態、瀏覽器快取"]]],
+["安全線：有人在偷聽","var(--c4)",[
+["上鎖的信","看看偷聽的人讀得到什麼，再用鑰匙安全地約好共同密碼","加密、公鑰與私鑰、HTTPS"],
+["真的假的","檢查網站的證件：名字、期限、是誰簽的，揪出冒牌貨","憑證、憑證機構、中間人攻擊、釣魚"],
+["守門人","排好放行規則，擋掉可疑連線，又不能誤擋居民","防火牆、連接埠管制、DDoS"],
+["全鎮大停電","只聽到「網頁打不開」，用學過的檢查方法一段段找出故障。每次的故障都不同","綜合診斷：把十三站串起來"]]]];
+let n=0,h="",s="";
+for(const [t,c,l] of C){h+=`<tr class="ch"><td colspan="3" style="background:${c}">${t}</td></tr>`;
+for(const [a,b,d] of l){n++;h+=`<tr><td>${n}. ${a}</td><td>${b}</td><td>${d}</td></tr>`;
+const x=n<8?90+(n-1)*130:870-(n-8)*130,y=n<8?80:240;
+s+=`<circle cx="${x}" cy="${y}" r="21" fill="var(--paper)" stroke="${c}" stroke-width="5"/><text x="${x}" y="${y+6}" font-weight="700" fill="var(--ink)">${n}</text><text x="${x}" y="${y+50}" fill="var(--ink)">${a}</text>`}}
+lv.innerHTML=h;st.innerHTML=s;
+</script>
+</body></html>
