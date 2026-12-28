@@ -32,7 +32,7 @@ async function level0(){
     say('送到了，但花了整整一個晚上，下次還得再走一趟。如果乙電腦在另一座城市呢？');await W.shot([0,7.5,25],[0,3,0],1500);
     W.nodes.forEach(n=>W.root.remove(n.ring));W.nodes=[];W.node('A',A.pos,A.anchor);W.node('B',B.pos,B.anchor);W.nodes.forEach(n=>n.idle=.8);W.onLink=()=>press('gowire');stage3='wire';draw()},
    gowire:async(ok,draw)=>{W.sel=null;W.nodes.forEach(n=>n.idle=0);cab=W.cable(A.anchor,B.anchor,{sag:1.5,r:.075});W.whoosh(1,200,1400);await W.grow(cab,1000);A.hit=B.hit=1;spark(B.anchor);W.chime(2);W.chime(4);W.shake(.12);stage3='send';W.onLink=null;draw();say('兩座島第一次連在一起。')},
-   gosend:async ok=>{A.hit=1;await W.run(M3.mail(),[[cab]],620,{trail:4,li:140});W.root.children.at(-1);B.hit=1.6;spark(B.anchor);W.shake(.3);W.fx.uniforms.flash.value=.12;me.busy=true;tween(700,k=>me.position.y=Y(6)+Math.abs(Math.sin(k*Math.PI*2))*.7);say('一下就到了，人也不用動。這就是最原始的念頭：<b>把電腦連起來</b>。','ok');await wait(700);ok()}}}},
+   gosend:async ok=>{A.hit=1;{const m=M3.mail();await W.run(m,[[cab]],620,{trail:4,li:140});W.root.remove(m)}B.hit=1.6;spark(B.anchor);W.shake(.3);W.fx.uniforms.flash.value=.12;me.busy=true;tween(700,k=>me.position.y=Y(6)+Math.abs(Math.sin(k*Math.PI*2))*.7);say('一下就到了，人也不用動。這就是最原始的念頭：<b>把電腦連起來</b>。','ok');await wait(700);ok()}}}},
   ['點海面上發光的石頭，或按面板上的按鈕。','跳到對岸之後，把兩座島的桅杆頂端接起來。']);
  await next('<h2>為什麼要連起來</h2><p>不只是為了快。電腦太貴，不可能人人一台。連起來之後，就能<b>遠端借用別處的電腦</b>，共享資料和程式。這正是早期網路最主要的動機之一。</p>','那就全部連起來');
 

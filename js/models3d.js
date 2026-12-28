@@ -52,7 +52,7 @@ M3.person=()=>{const g=new THREE.Group,b=new THREE.Group;g.add(b);const co=mat('
  W.anim.push(q=>{if(!g.busy){b.scale.y=1+Math.sin(q*2.2)*.012}t.rotation.z=Math.sin(q)*.2});W.root.add(g);return g};
 
 /* 光纜 */
-W.cable=(a,b,{c=C3.gold,sag=1.6,r=.055,up=0}={})=>{const m=a.clone().lerp(b,.5);m.y+=up-sag*2;const cv=new THREE.QuadraticBezierCurve3(a,m,b),len=cv.getLength();
+W.cable=(a,b,{c=C3.gold,sag=1.6,r=.055,up=0,curve}={})=>{const m=a.clone().lerp(b,.5);m.y+=up-sag*2;const cv=curve||new THREE.QuadraticBezierCurve3(a,m,b),len=cv.getLength();
  const o=new THREE.Mesh(new THREE.TubeGeometry(cv,48,r,7),new THREE.ShaderMaterial({transparent:true,side:THREE.DoubleSide,uniforms:{t:{value:0},rev:{value:0},c:{value:new THREE.Color(c)},k:{value:1},len:{value:len},dir:{value:1}},vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader:'uniform float t,rev,k,len,dir;uniform vec3 c;varying vec2 u;void main(){if(u.x>rev)discard;float f=pow(fract(u.x*len*.16*dir-t*.55),14.),tip=smoothstep(.05,0.,rev-u.x)*step(rev,.995);gl_FragColor=vec4(c*(.55+f*4.5+tip*9.)*k+vec3(.02),1.);}'}));
  o.curve=cv;o.frustumCulled=false;W.root.add(o);const f=t=>o.material.uniforms.t.value=t;if(W.anim)W.anim.push(f);o.kill=()=>{W.root.remove(o);W.anim=W.anim.filter(x=>x!=f);o.geometry.dispose();o.material.dispose()};return o};

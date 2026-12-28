@@ -13,6 +13,7 @@ float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*vn(p);p=p*2.03+17.;a
 const MOOD={
  dusk:{top:'#0f3444',mid:'#3f6f7c',bot:'#c98a68',sun:'#ff9d5c',deep:'#0a3540',key:'#ffe6cc',sd:[-.16,.1,-1],li:1.9,hemi:.95,stars:.25,cloud:.5,sea:1},
  night:{top:'#03090f',mid:'#0a2632',bot:'#256069',sun:'#cfe4ee',deep:'#04161c',key:'#b9d8e6',sd:[.4,.36,-1],li:1.25,hemi:.75,stars:1,cloud:.2,sea:1},
+ home:{top:'#040a14',mid:'#102c3c',bot:'#3d6670',sun:'#dbe9ee',deep:'#05202a',key:'#c3dbe8',sd:[.34,.3,-1],li:1.15,hemi:.8,stars:1,cloud:.3,sea:1},
  storm:{top:'#090e11',mid:'#1b282c',bot:'#3f5456',sun:'#7f9ea3',deep:'#081a1e',key:'#c4d8da',sd:[.4,.4,-1],li:1.1,hemi:.8,stars:0,cloud:1,sea:1},
  dawn:{top:'#1d5b78',mid:'#4f93a2',bot:'#c98f6c',sun:'#ffcf96',deep:'#0d4a57',key:'#fff1d8',sd:[-.3,.2,-1],li:2.1,hemi:1.05,stars:0,cloud:.6,sea:1},
  space:{top:'#010308',mid:'#02070d',bot:'#04101a',sun:'#d8ecf4',deep:'#02080c',key:'#d8ecf4',sd:[-.8,.4,-.5],li:1.5,hemi:.5,stars:1.4,cloud:0,sea:0}};
@@ -157,7 +158,7 @@ W.year=(n,t)=>{const a=W.yrv||n;W.yrv=n;return tween(900,k=>W.yr.innerHTML=`<b>$
 W.act=async function({year,cap,mood,build,from,to,ms=2600,fog}){
  const f=W.fx.uniforms.fade;if(f.value<1){side('');W.whoosh(.7,300,60,.12);await tween(550,k=>f.value=k)}
  W.clear();W.mid=(W.mid||0)+1;W.setMood(mood);W.bake();W.dust.material.uniforms.k.value=mood=='storm'||mood=='space'?0:mood=='dawn'?.25:.8;build();W.eye.set(...from[0]);W.tgt.set(...from[1]);W.sid++;W.pad&&(W.fc=0);
- W.year(year,cap);tween(900,k=>f.value=1-k);W.shot(to[0],to[1],ms);await wait(ms*.55)};
+ if(year)W.year(year,cap);else W.yr.textContent='';tween(900,k=>f.value=1-k);W.shot(to[0],to[1],ms);await wait(ms*.55)};
 W.label=(t,at,c='')=>{const el=document.createElement('div');el.className='lb '+c;el.innerHTML=t;W.lay.append(el);const l={el,at};W.labels.push(l);return l};
 W.unlabel=l=>{l.el.remove();W.labels=W.labels.filter(x=>x!=l)};
 
@@ -165,6 +166,7 @@ W.unlabel=l=>{l.el.remove();W.labels=W.labels.filter(x=>x!=l)};
 W.emit=(p,{n=20,c='#f0c65a',v=3,l=1,s=.35,g=3,up=0,d=.8,r=0}={})=>{c=new THREE.Color(c);for(let i=0;i<n;i++){const a=Math.random()*6.283,z=Math.random()*2-1,q=Math.sqrt(1-z*z),w=v*(.35+Math.random()*.65),o=W.P[W.pi=(W.pi+1)%W.PN];Object.assign(o,{x:p.x+(Math.random()-.5)*r,y:p.y+(Math.random()-.5)*r,z:p.z+(Math.random()-.5)*r,vx:q*Math.cos(a)*w,vy:z*w+up,vz:q*Math.sin(a)*w,l:l*(.5+Math.random()*.5),m:l,s:s*(.5+Math.random()*.8),g,d,c})}};
 W.ripple=(x,z)=>{const a=W.sea.material.uniforms.rip.value;W.ri=((W.ri||0)+1)%8;a[W.ri].set(x,z,W.t)};
 W.ring=(p,c='#f0c65a',r=6,ms=900)=>{const m=new THREE.Mesh(new THREE.RingGeometry(.86,1,64).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:new THREE.Color(c).multiplyScalar(3),transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));m.position.copy(p);W.root.add(m);return tween(ms,k=>{m.scale.setScalar(.2+r*k);m.material.opacity=1-k}).then(()=>{W.root.remove(m)})};
+W.arc=(a,b,h=2)=>new THREE.QuadraticBezierCurve3(a.clone(),a.clone().lerp(b,.5).add(V(0,h*2,0)),b.clone());
 W.shake=v=>W.shk=Math.max(W.shk,v);
 W.glitch=v=>W.fx.uniforms.glitch.value=calm?v*.25:v;
 W.bolt=async function(p){
@@ -197,7 +199,7 @@ W.whoosh=(d=.6,a=300,b=1800,v=.16)=>W.noise(d,a,b,v,'bandpass',.8);
 W.thunder=()=>{W.noise(.25,5000,900,.4,'lowpass');W.noise(2.2,320,40,.6);W.tone(70,1.4,.25,'sine',28)};
 W.chime=i=>{const f=[262,294,330,392,440,523,587,659,784,880][i%10];W.tone(f,.9,.09,'triangle');W.tone(f*2,1.3,.03)};
 W.sfxTick=()=>{if(!ac)return;if(!W.pad0){const a=ac,m=W.pad0=a.createGain();m.gain.value=0;m.connect(a.destination);const b=a.createBuffer(1,a.sampleRate*4,a.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<d.length;i++){l=l*.98+(Math.random()*2-1)*.02;d[i]=l*4}const s=a.createBufferSource(),g=a.createGain();s.buffer=b;s.loop=true;g.gain.value=.3;s.connect(g).connect(m);s.start();const f=a.createBiquadFilter();f.frequency.value=520;f.connect(m);W.osc=[110,164.8,220,277.2].map((q,i)=>{const o=a.createOscillator(),v=a.createGain();o.type=i%2?'triangle':'sawtooth';o.frequency.value=q;o.detune.value=i*4-6;v.gain.value=.05;o.connect(v).connect(f);o.start();return o})}
- const ch={dusk:[110,164.8,220,277.2],night:[98,146.8,220,293.7],storm:[87.3,130.8,174.6,207.7],dawn:[130.8,196,261.6,329.6],space:[82.4,123.5,185,246.9]}[W.mood];if(ch&&W.chm!=W.mood){W.chm=W.mood;W.osc.forEach((o,i)=>o.frequency.setTargetAtTime(ch[i],ac.currentTime,.8))}
+ const ch={dusk:[110,164.8,220,277.2],night:[98,146.8,220,293.7],home:[130.8,164.8,196,246.9],storm:[87.3,130.8,174.6,207.7],dawn:[130.8,196,261.6,329.6],space:[82.4,123.5,185,246.9]}[W.mood];if(ch&&W.chm!=W.mood){W.chm=W.mood;W.osc.forEach((o,i)=>o.frequency.setTargetAtTime(ch[i],ac.currentTime,.8))}
  W.pad0.gain.setTargetAtTime(S.mute||document.hidden?0:.32,ac.currentTime,.4)};
 W.hush=()=>{if(W.pad0)W.pad0.gain.setTargetAtTime(0,ac.currentTime,.2)};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)W.hush()});
