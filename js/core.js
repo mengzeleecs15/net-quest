@@ -25,7 +25,9 @@ function refocus(){if(fk===null||sideEl.inert||document.activeElement!=document.
 function side(h){fk=focusKey();sideEl.innerHTML=h;refocus()}
 const on=(k,f)=>{const b=sideEl.querySelector(`[data-k="${k}"]`);if(b)b.onclick=f};
 const next=(h,l='繼續')=>new Promise(r=>{hints();side(h+`<button class="go" data-k="next">${l}</button>`);on('next',r)});
-async function busy(f){fk=focusKey();sideEl.inert=true;hintB.disabled=true;hintEl.inert=true;await f();sideEl.inert=false;hintEl.inert=false;hintB.disabled=!H.length;refocus()}
+/* bz 計數：前一段收尾時，若下一段動畫已經開始，就不能先解鎖 */
+let bz=0;
+async function busy(f){fk=focusKey();bz++;sideEl.inert=true;hintB.disabled=true;hintEl.inert=true;await f();if(--bz)return;sideEl.inert=false;hintEl.inert=false;hintB.disabled=!H.length;refocus()}
 let H=[],hi=0,demo=null;
 function hints(l=[],d=null){H=l;hi=0;demo=d;hintEl.hidden=true;hintEl.innerHTML='';hintB.disabled=!l.length;hintB.textContent='提示'}
 hintB.onclick=()=>{if(hi<H.length){hintEl.hidden=false;hintEl.insertAdjacentHTML('beforeend',`<p><b>提示 ${hi+1}</b>　${H[hi++]}</p>`);

@@ -17,7 +17,7 @@ function home(){G.dead=true;$('#level').hidden=true;$('#home').hidden=false;
  $('#jobs').innerHTML=`<div class="job"><div><h2>${name(j)}　${ST[j]}</h2><p>${LV[j][1]}</p></div><button data-s="${j}">${nx<0?'再挑戰一次':cnt?'繼續':'開始'}</button></div>`;
  $('[data-s]').onclick=()=>start(j);$('#all').hidden=!!S.all||nx<0;scrollTo(0,0);
  const sc=$('.scroll');sc.scrollLeft=(sc.scrollWidth/1120)*((j<8?-40+j*130:870-(j-8)*130)+130)-sc.clientWidth/2;quizDay(cnt)}
-function start(n){G.dead=true;G={dead:false};sideEl.inert=hintEl.inert=false;$('#home').hidden=true;$('#level').hidden=false;$('#title').textContent=`${name(n)}　${ST[n]}`;hints();scrollTo(0,0);LV[n][0]()}
+function start(n){G.dead=true;G={dead:false};bz=0;sideEl.inert=hintEl.inert=false;$('#home').hidden=true;$('#level').hidden=false;$('#title').textContent=`${name(n)}　${ST[n]}`;hints();scrollTo(0,0);LV[n][0]()}
 
 /* 隔天回來的一題快問快答，可以跳過 */
 const today=()=>new Date().toLocaleDateString('sv');

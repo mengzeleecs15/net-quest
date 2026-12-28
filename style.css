@@ -77,7 +77,7 @@ dialog::backdrop{background:#1c2a2b99}
 #side .hl{color:#ffd573;font-size:20px}
 .lb.talk{background:#f4ecd8;color:#1b2628;padding:5px 12px;border-radius:5px;text-shadow:none;font-size:18px;z-index:2}.lb.talk.dim{background:#a9b9b5}
 .lb.plate{background:#0e2026e6;padding:2px 10px;border-radius:4px;font-size:16px}
-.lb.port{font-size:15px}.lb.zone{color:#8df0b8}
+.lb.port{font-size:15px}.lb.cut{color:#ff9a7c;font-size:18px}.lb.wait{color:#c3cfcb}.lb.sure{color:#8df0b8}.lb.zone{color:#8df0b8}
 @media(max-width:760px){
 .lb.plate{font-size:13px;padding:1px 6px}.lb .nm,.lb.port{display:none}.lb.low{font-size:14px}.lb.big.frame{font-size:15px}
 .is3d #level .bar{left:12px;right:12px;top:10px;gap:6px}.is3d .bar b{font-size:16px}.is3d .bar button{padding:4px 9px;font-size:14px}
