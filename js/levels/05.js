@@ -13,7 +13,7 @@ async function level5(){
  /* 沿著光纜從 a 走到 b */
  const hop=(o,a,b,ms=620,li=60)=>{const e=K[key(a,b)];return W.run(o,[[e.c,e.a!=a]],ms,{li}).then(()=>{if(T[b].hit!==undefined){T[b].hit=1;W.tone(520,.12,.05,'triangle')}})};
  const beams=tb=>{for(const id in T)if(isR(id))T[id].aim(tb?.[id]?T[tb[id]].anchor:null)};
- const taps=(l,ring=true)=>{W.nodes.forEach(n=>{W.gone(n.hit);if(n.ring)W.gone(n.ring)});W.nodes=[];for(const id of l){const n=W.node(id,T[id].pos,T[id].anchor,2.1,6.8,ring?2.7:0);if(n.ring)n.ring.position.y=.2}};
+ const taps=(l,ring=true)=>{W.nodes.forEach(n=>{W.gone(n.hit);if(n.ring)W.gone(n.ring)});W.nodes=[];for(const id of l){const t=isR(id),n=W.node(id,T[id].pos,T[id].anchor,t?1.4:1.9,t?6.6:4,ring?2.7:0);if(n.ring)n.ring.position.y=.2}};
  const cam=[[.4,16.5,27],[.4,2.4,-.2]];
 
  /* 一、親手當路由器 */
@@ -47,10 +47,10 @@ async function level5(){
  let tb={A:'B',B:'D',C:'A',D:'X'},loop=false,dg;W.sel=null;say('');
  await W.act({mood:'morn',from:[[-14,7,10],[-4,3,-3]],to:[[-3.4,8.4,11],[-3.4,3.2,-3]],ms:2600,build(){build(N1,P1,{H:'home',X:'photo',Y:'lib'});M3.rock(-3.5,-3.2,1.9,{seed:3});dg=M3.digger();dg.position.set(-4.3,.95,-3);dg.rotation.y=.15;dg.scale.setScalar(.8)}});
  await busy(async()=>{say('一台挖土機正在施工……');W.noise(1.3,120,70,.2);await tween(700,k=>{dg.arm.rotation.z=.7+.75*k;dg.fore.rotation.z=.5*k});const e=K.AB;await tween(260,k=>{dg.arm.rotation.z=1.45-.8*k;dg.fore.rotation.z=.5-.8*k});const p=e.c.curve.getPoint(.5);W.fx.uniforms.flash.value=calm?.05:.18;W.shake(.7);W.noise(.4,3000,200,.4);W.emit(p,{n:110,c:'#ffd9a0',v:8,l:1.1,s:.3,g:9});e.c.material.uniforms.c.value.set('#ff4a24');delete K.AB;W.shrink(e.c,650);N.cut='AB';broken('A','B');await wait(900);W.shot(...cam,1700);await wait(1000)});
- beams(tb);taps(['A','B','C','D']);W.sel='A';
+ beams(tb);taps(['A','B','C','D','X','Y']);W.sel='A';
  say('挖土機把 A 和 B 之間的線挖斷了，照片網站又連不上。這次換你<b>改路標</b>，封包會自己照著走。');
- const pickers=(l,set,draw)=>{W.onTap=i=>{W.sel=i;draw()};W.onLink=(a,b)=>{if(!nb(N,a).includes(b))return say(`${a} 和 ${b} 之間沒有線，只能指向相鄰的燈塔。`,'bad');W.sel=a;set(a,b);draw()}};
- await task(draw=>{pickers('ABCD',(a,b)=>tb[a]=b,draw);beams(tb);const s=W.sel;return{h:`<h2>修改路標</h2><p>綠色光束是「往照片網站」的路標。從一座燈塔<b>拖到</b>相鄰的燈塔，就能轉向。也可以用按鈕。</p>${seg('r',[...'ABCD'].map(i=>[i,i]),s)}<p><b>路由器 ${s}</b>：要去照片網站，交給</p>${seg('t',nb(N,s).map(i=>[i,nm(N,i)+(isCut(N,s,i)?'（斷線）':'')]),tb[s])}`+goBtn('送一個封包試試')+'<p class="mute" style="margin-top:10px">信封上的數字是還能轉送幾次。</p>',
+ const pickers=(set,draw)=>{W.onTap=i=>{if(isR(i)){W.sel=i;draw()}};W.onLink=(a,b)=>{if(!isR(a))return say('要從燈塔開始拖，路標在燈塔上。','bad');if(!nb(N,a).includes(b))return say(`${nm(N,a)} 和${isR(b)?' '+b+' ':nm(N,b)}之間沒有線，只能指向相鄰的地方。`,'bad');W.sel=a;set(a,b);draw()}};
+ await task(draw=>{pickers((a,b)=>tb[a]=b,draw);beams(tb);const s=W.sel;return{h:`<h2>修改路標</h2><p>綠色光束是「往照片網站」的路標。從一座燈塔<b>拖到</b>相鄰的燈塔或網站，就能轉向。也可以用按鈕。</p>${seg('r',[...'ABCD'].map(i=>[i,i]),s)}<p><b>路由器 ${s}</b>：要去照片網站，交給</p>${seg('t',nb(N,s).map(i=>[i,nm(N,i)+(isCut(N,s,i)?'（斷線）':'')]),tb[s])}`+goBtn('送一個封包試試')+'<p class="mute" style="margin-top:10px">信封上的數字是還能轉送幾次。</p>',
   b:{...Object.fromEntries([...'ABCD'].map(i=>['r:'+i,()=>W.sel=i])),...Object.fromEntries(nb(N,s).map(i=>['t:'+i,()=>tb[s]=i])),go:async ok=>{say('封包出發了……');const o=await ship3(tb,'X');if(o.r=='ok'){say('改道成功！封包從 C 繞過去了。','ok');await wait(500);ok()}else{if(o.r=='ttl')loop=true;say(why(N,o,'照片網站'),'bad')}}}}},
   ['先送一個看看它卡在哪一台，再去改那一台的路標。','A 不能再交給 B。改完 A 之後，也檢查接手的那台指向哪裡。','A 交給 C，C 交給 D。'],()=>tb={A:'C',B:'D',C:'D',D:'X'});
  W.onTap=W.onLink=null;W.sel=null;
@@ -59,9 +59,9 @@ async function level5(){
 
  /* 三、大一點的山谷 */
  let view='X';const M={A:{X:'B',Y:'C'},B:{X:'D',Y:'C'},C:{X:'B',Y:'E'},D:{X:'X',Y:'E'},E:{X:'D',Y:'Y'}},rt=z=>Object.fromEntries(Object.entries(M).map(([i,r])=>[i,r[z]]));say('');
- await W.act({mood:'morn',from:[[26,8,18],[8,3,0]],to:cam,ms:3000,build(){build(N2,P2,{H:'home',X:'photo',Y:'school'})}});taps(['A','B','C','D','E']);W.sel='A';
+ await W.act({mood:'morn',from:[[26,8,18],[8,3,0]],to:cam,ms:3000,build(){build(N2,P2,{H:'home',X:'photo',Y:'school'})}});taps(['A','B','C','D','E','X','Y']);W.sel='A';
  say('換一個大一點的網路，B 和 D 之間斷線了。要讓<b>照片網站</b>和<b>學校</b>兩邊都收得到封包。');
- await task(draw=>{pickers('ABCDE',(a,b)=>M[a][view]=b,draw);beams(rt(view));const s=W.sel;return{h:`<h2>修改路標</h2><p style="margin:0">光束和拖曳，現在代表</p>${seg('w',[['X','往照片網站'],['Y','往學校']],view)}${seg('r',[...'ABCDE'].map(i=>[i,i]),s)}<p style="margin:0"><b>路由器 ${s}</b></p>${['X','Y'].map(z=>`去${nm(N,z)}，交給${seg(z,nb(N,s).map(i=>[i,nm(N,i)+(isCut(N,s,i)?'（斷線）':'')]),M[s][z])}`).join('')}`+goBtn('各送一個封包'),
+ await task(draw=>{pickers((a,b)=>M[a][view]=b,draw);beams(rt(view));const s=W.sel;return{h:`<h2>修改路標</h2><p style="margin:0">光束和拖曳，現在代表</p>${seg('w',[['X','往照片網站'],['Y','往學校']],view)}${seg('r',[...'ABCDE'].map(i=>[i,i]),s)}<p style="margin:0"><b>路由器 ${s}</b></p>${['X','Y'].map(z=>`去${nm(N,z)}，交給${seg(z,nb(N,s).map(i=>[i,nm(N,i)+(isCut(N,s,i)?'（斷線）':'')]),M[s][z])}`).join('')}`+goBtn('各送一個封包'),
   b:{...Object.fromEntries([...'ABCDE'].map(i=>['r:'+i,()=>W.sel=i])),...Object.fromEntries(['X','Y'].flatMap(z=>[['w:'+z,()=>view=z],...nb(N,s).map(i=>[z+':'+i,()=>{M[s][z]=i;view=z}])])),
   go:async(ok,draw)=>{for(const z of 'XY'){view=z;beams(rt(z));say(`送往${nm(N,z)}……`);await wait(400);const o=await ship3(rt(z),z);if(o.r!='ok'){draw();return say(`往${nm(N,z)}：`+why(N,o,nm(N,z)),'bad')}await wait(300)}draw();for(const i of 'ABCDE')T[i].hit=2;say('兩邊都送到了！','ok');await wait(600);ok()}}}},
   ['學校那邊本來就通，先專心看往照片網站的光束。','照片網站接在 D 後面。B 到 D 斷了，還有誰可以走到 D？','去照片網站：B 交給 C，C 交給 E，E 交給 D。'],()=>{Object.assign(M,{A:{X:'B',Y:'C'},B:{X:'C',Y:'C'},C:{X:'E',Y:'E'},D:{X:'X',Y:'E'},E:{X:'D',Y:'Y'}});view='X'});

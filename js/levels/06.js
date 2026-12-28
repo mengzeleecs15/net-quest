@@ -38,13 +38,13 @@ async function level6(){
  know.forEach(W.unlabel);const pick=new Set;await busy(async()=>{say('照片切成五包，搭纜車一起出發……');await Promise.all([1,2,3,4,5].map(async i=>{await wait(1+i*380);const g=await ride(i,1500,i==3?.48:1);if(i==3){W.shake(.15);W.whoosh(.6,200,900,.25);await fall(g)}else{W.root.remove(g);strip(i,5);W.chime(i)}}));await wait(300);srv3.no();await reply('還缺 3')});
  say('網站回報：「1、2 收到了，<b>接下來要 3</b>。後面的 4、5 我先留著。」');
  await task(()=>({h:`<h2>要重寄哪幾包？</h2><p>看看對岸的相框，哪一條是空的。</p><div class="seg">${[1,2,3,4,5].map(i=>`<button data-k="p${i}" aria-pressed="${pick.has(i)}">${i}</button>`).join('')}</div>`+goBtn('重寄','go',!pick.size),b:{...Object.fromEntries([1,2,3,4,5].map(i=>['p'+i,()=>pick.has(i)?pick.delete(i):pick.add(i)])),
-  go:async ok=>{say('重寄中……');const l=[...pick].sort();await Promise.all(l.map(async(i,n)=>{await wait(1+n*340);const g=await ride(i,1200);if(i==3&&l.length==1){W.root.remove(g);strip(3,5);W.chime(5)}else if(i==3){W.root.remove(g);W.emit(B,{n:14,v:2})}else await fall(g)}));
-   if(!pick.has(3)){srv3.no();return say('網站：「這些我都有了，我缺的是 3！」','bad')}if(l.length>1)return say(`3 補上了，但 ${l.filter(i=>i!=3).join('、')} 是白寄的。線路已經很擠了，試著只寄缺的。`,'bad');gran.hop(3);srv3.hop(3);W.emit(FR,{n:90,v:5,l:1.2});say('補齊了，照片完整！','ok');await wait(500);ok()}}}),['看相框裡哪一條是空的。','只需要重寄缺的那一包。'],()=>{pick.clear();pick.add(3)});
+  go:async ok=>{say('重寄中……');const l=[...pick].sort();await Promise.all(l.map(async(i,n)=>{await wait(1+n*340);const g=await ride(i,1200);if(i==3&&l.length==1){W.root.remove(g);strip(3,5);W.chime(5)}else{W.root.remove(g);W.emit(B,{n:16,c:i==3?C3.gold:'#8a9694',v:2,l:.8})}}));
+   if(!pick.has(3)){srv3.no();return say('網站：「這些我都有了，我缺的是 3！」','bad')}if(l.length>1)return say(`這次多寄了 ${l.filter(i=>i!=3).join('、')}，網站早就有了，重複的只能丟掉。線路已經很擠，再試一次，只寄缺的那包。`,'bad');gran.hop(3);srv3.hop(3);W.emit(FR,{n:90,v:5,l:1.2});say('補齊了，照片完整！','ok');await wait(500);ok()}}}),['看相框裡哪一條是空的。','只需要重寄缺的那一包。'],()=>{pick.clear();pick.add(3)});
 
  /* 三、沒有回音 */
  fog=[-3.4,0,3.2].map((x,i)=>M3.puff(W.root,x,6.6+(i%2)*.6,1.3,.001,.8));
- await busy(async()=>{say('山谷起霧了。阿嬤寄出第 6 包……');W.whoosh(1.6,120,400,.2);tween(1300,k=>fog.forEach((f,i)=>f.scale.setScalar(1.5*k+.001)));await wait(700);const g=await ride(6,1700,.5);W.root.remove(g);await wait(900)});const qm=W.label('？',V(0,7.6,3),'big gold frame');say('過了很久，還是沒有回音。霧裡到底發生了什麼事？');gran.no();
- await quiz('完全沒有回音','阿嬤寄出第 6 包，一直沒收到「收到了」。可能是第 6 包掉了，也可能是<b>回覆</b>掉了。阿嬤分不出來，該怎麼做？',[['當作已經送到',false,'萬一是第 6 包掉了，照片就會缺一塊。'],['從第 1 包全部重來',false,'前面的都確認過了，不用重寄。'],['等一段時間，沒回音就重寄第 6 包',true,'對。就算對方其實收過了，看到編號重複也會丟掉多的那份，不會出錯。']],['想想兩種可能性，哪個做法在兩種情況都不會出錯？']);
+ await busy(async()=>{wipe();say('這張照片送完了。阿嬤接著送下一張，寄出第 6 包，山谷卻起霧了……');W.whoosh(1.6,120,400,.2);tween(1300,k=>fog.forEach((f,i)=>f.scale.setScalar(1.5*k+.001)));await wait(700);const g=await ride(6,1700,.5);W.root.remove(g);await wait(900)});const qm=W.label('？',V(0,7.6,3),'big gold frame');say('過了很久，還是沒有回音。霧裡到底發生了什麼事？');gran.no();
+ await quiz('完全沒有回音','阿嬤寄出第 6 包，一直沒收到「收到了」。可能是第 6 包掉了，也可能是<b>回覆</b>掉了。阿嬤分不出來，該怎麼做？',[['當作已經送到',false,'萬一是第 6 包掉了，新照片就會缺一塊。'],['從第 1 包全部重來',false,'前面的都確認過了，不用重寄。'],['等一段時間，沒回音就重寄第 6 包',true,'對。就算對方其實收過了，看到編號重複也會丟掉多的那份，不會出錯。']],['想想兩種可能性，哪個做法在兩種情況都不會出錯？']);
  W.unlabel(qm);await busy(async()=>{tween(1000,k=>fog.forEach(f=>f.scale.setScalar(1.501-1.5*k)));const g=await ride(6,1300);W.root.remove(g);srv3.hop(1);await reply('收到 6');gran.hop(2);W.chime(6)});
  await next('<h2>TCP 可靠的祕密</h2>'+learn(['序號','確認與重傳']),'來一題變化題');
 

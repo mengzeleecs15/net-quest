@@ -26,7 +26,7 @@ async function level4(){
  let src='192.168.1.10';
  await task(()=>({h:`<h2>出門時，寄件人寫什麼？</h2><p>信經過路由器時，可以蓋章換掉寄件人。</p>${seg('s',[['192.168.1.10','192.168.1.10（阿嬤）'],['203.0.113.5','203.0.113.5（整個家）']],src)}`+goBtn('寄給網站'),b:{'s:192.168.1.10':()=>src='192.168.1.10','s:203.0.113.5':()=>src='203.0.113.5',
   go:async ok=>{say('信出發了……');const m=W.tagged('寄件 192.168.1.10',HM[10]);await fl(m,HM[10],RT);if(src[0]!='1')await stamp(m,'寄件 203.0.113.5');else await wait(200);await fl(m,RT,WB,1.4);W.emit(WB,{n:24,v:3,l:.7});W.chime(3);m.lab.el.textContent='回信給 '+src;await wait(350);
-   if(src[0]=='1'){const gs=[[-17,7.5,-22],[-4,9,-26],[9,7,-23],[19,8,-24]].map(p=>W.label('我也是 192.168.1.10',V(...p),'talk dim'));const c=new THREE.CatmullRomCurve3([WB,V(8,8.5,-6),V(3,7.5,-9),V(9,8.5,-8),V(5.4,5.5,3)]);await W.run(m,[[c]],2600,{c:'#ff9a70'});await W.sink(m);m.end();gs.forEach(W.unlabel);who[10].no();return say('網站要回信給 192.168.1.10，但全世界有無數個 192.168.1.10，外面的路由器不會送。','bad')}
+   if(src[0]=='1'){const gs=(innerWidth>760?[[-17,7.5,-22],[-5,9.6,-26],[5,6.8,-23],[13,10.4,-24]]:[[-7,15,-22],[7,6.5,-23]]).map(p=>W.label('我也是 192.168.1.10',V(...p),'talk dim'));const c=new THREE.CatmullRomCurve3([WB,V(8,8.5,-6),V(3,7.5,-9),V(9,8.5,-8),V(5.4,5.5,3)]);await W.run(m,[[c]],2600,{c:'#ff9a70'});await W.sink(m);m.end();gs.forEach(W.unlabel);who[10].no();return say('網站要回信給 192.168.1.10，但全世界有無數個 192.168.1.10，外面的路由器不會送。','bad')}
    await fl(m,WB,RT,1.4);m.end();post.hop(3);W.ring(V(0,1.1,.4),C3.gold,5);W.chime(5);say('回信到了家門口的路由器！','ok');await wait(500);ok()}}}),['回信會寄到「寄件人」寫的地方。','外面只認得公開地址。','選 203.0.113.5。'],()=>src='203.0.113.5');
  await next('<h2>到門口了，然後呢？</h2><p>路由器把寄件人換成了公開地址。但如果阿嬤和小美同時上網，兩封回信都寫著 203.0.113.5，路由器怎麼知道哪封是誰的？</p><p>辦法是再加一組號碼，叫<b>連接埠</b>，寫在地址後面。</p>','幫每個人編號');
 
@@ -39,12 +39,12 @@ async function level4(){
  await next('<h2>你剛才做的事</h2>'+learn(['私有與公開 IP','連接埠','NAT']),'來一題變化題');
 
  const Q=[[50003,30],[50001,10],[50009,0]],tb={50001:10,50002:20,50003:30};let r=0,m;say('');
- await W.act({mood:'early',from:[[20,8,20],[8,3,0]],to:cam,ms:2600,build(){scene(true);for(const i in HM)W.node(+i,HM[i].clone().setY(.95),HM[i],1.7,3.4,1.5).idle=.5}});
+ await W.act({mood:'early',from:[[20,8,20],[8,3,0]],to:cam,ms:2600,build(){scene(true);for(const i in HM){const n=W.node(+i,HM[i].clone().setY(.95),HM[i],1.7,3.4,1.5);n.idle=.8;n.ring.position.y=1.08}}});
  const come=async()=>{m=W.tagged('給 :'+Q[r][0],WB,'big gold frame');await fl(m,WB,RT,1.4,900);m.rotation.set(0,0,0);post.hop(1)};await busy(come);W.onTap=i=>W.press('go'+i);
  say('現在你是路由器，照著對照表分信。小心，不是每封都該收。');
  await task(()=>({h:`<h2>第 ${r+1} 封，共 3 封</h2><p>收件 <code>203.0.113.5:<b>${Q[r][0]}</b></code></p><table><tr><th>對外號碼</th><th>家裡是誰</th></tr>${Object.entries(tb).map(([p,i])=>`<tr><td>${p}</td><td>${V4[i]} .${i}</td></tr>`).join('')}</table><p>按按鈕，或直接點畫面上的人。</p><div class="seg">${[10,20,30].map(i=>`<button data-k="go${i}">${V4[i]}</button>`).join('')}<button data-k="go0">丟掉</button></div>`,
   b:Object.fromEntries([10,20,30,0].map(i=>['go'+i,async(ok,draw)=>{const w=Q[r][1];if(i!=w){post.no();return say(w?`表上寫 ${Q[r][0]} 是${V4[w]}。`:'表上沒有 50009，家裡沒人要求過這封信，不該亂給。','bad')}
-   if(i){await fl(m,RT,HM[i]);W.emit(HM[i],{n:30,v:3.4,l:.8});W.chime(r+4);who[i].hop(2)}else{await stamp(m,'退回');await fl(m,RT,V(2.6,2.4,4.8),.8,420,{c:'#ff9a70'});await W.sink(m)}m.end();
+   if(i){await fl(m,RT,HM[i]);W.emit(HM[i],{n:30,v:3.4,l:.8});W.chime(r+4);who[i].hop(2)}else{await stamp(m,'查無此號');await fl(m,RT,V(2.6,2.4,4.8),.8,420,{c:'#ff9a70'});await W.sink(m)}m.end();
    if(++r==3){W.onTap=null;W.nodes.forEach(n=>n.idle=0);for(const x in who)who[x].hop(3);say('全部分對了。沒人要求過的信會被擋在門外，算是附帶的保護。','ok');await wait(500);ok()}else{say('對了，下一封。');await come();draw()}}]))}),['拿收件號碼去對照表找。','表上找不到的，就不要送進家裡。','電視、阿嬤、丟掉。']);
  await next('<h2>一個地址，全家共用</h2><p>IPv4 地址只有約 43 億個，不夠每台裝置一個。NAT 讓一整個家共用一個，也因此撐了很多年。</p>','完成這一站');
  finish(4,'出門時，路由器把私有地址換成公開地址，並用連接埠記住是誰寄的，回信才找得到人。',['私有與公開 IP','連接埠','NAT']);

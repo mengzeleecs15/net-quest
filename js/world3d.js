@@ -67,7 +67,7 @@ W.init=function(){
    float sh=0.,fo=0.;for(int i=0;i<8;i++)if(isl[i].z>0.){float k=length(p-isl[i].xy)-isl[i].z+(vn(p*1.7+float(i)*9.)-.5)*.7;sh=max(sh,exp(-max(k,0.)*.9));float b=k-.5-.35*sin(t*.9+float(i)*2.);fo=max(fo,smoothstep(.22,.0,abs(b))*step(.36,vn(p*5.+t*.4)));fo=max(fo,smoothstep(.45,.0,k));}
    vec3 c=mix(deep*(.75+a*.6),vec3(.12,.5,.5)*(.35+dot(bot,vec3(.33))),sh*.55);c=mix(c,rf,clamp(f*1.05+.1,0.,.92));
    vec3 hv=reflect(-v,n);c+=sun*pow(max(dot(hv,normalize(sd)),0.),220.)*.55;c+=fo*(.16+dot(bot,vec3(.33))*.8);
-   c=mix(c,fogc,1.-exp(-d*d*.000028));gl_FragColor=vec4(c,1.);}`}));
+   c=mix(c,fogc,1.-exp(-d*d*.000028));c=mix(c,bot,smoothstep(130.,400.,d));gl_FragColor=vec4(c,1.);}`}));
  W.sea.renderOrder=-5;sc.add(W.sea);
 
  /* 粒子池 */
@@ -115,12 +115,12 @@ W.loop=function(){
  for(const f of W.anim)f(t,dt);
  /* 鏡頭：距離依可見區域放大，畫面中心避開面板 */
  const w=innerWidth,h=innerHeight,e=1-Math.exp(-dt*5);W.view=[W.view[0]+(W.pad[0]-W.view[0])*e,W.view[1]+(W.pad[1]-W.view[1])*e];
- const ew=w-W.view[0],eh=h-W.view[1]-(W.view[1]>1?120:0),k=Math.min(4.8,Math.max(1,(h>w?2.05:1.62)*h/ew,.86*h/eh));
+ const ew=w-W.view[0],top=W.view[1]>1?230:0,eh=h-W.view[1]-top,k=Math.min(4.8,Math.max(1,(h>w?2.05:1.62)*h/ew,.86*h/eh));
  W.mx+=(W.tx-W.mx)*e*.6;W.my+=(W.ty-W.my)*e*.6;const L=W.eye.clone().sub(W.tgt).multiplyScalar(k),dl=L.length();
  const sw=calm?0:1,sx=(Math.sin(t*.23)*.012+W.mx*.05)*sw,sy=(Math.sin(t*.31)*.007-W.my*.025)*sw;L.applyAxisAngle(V(0,1,0),sx);L.y=Math.max(1.2-W.tgt.y,L.y+dl*sy);
  cam.position.copy(W.tgt).add(L);cam.up.set(0,1,0);cam.lookAt(W.tgt);
  if(W.shk>.002&&!calm){cam.position.x+=(Math.random()-.5)*W.shk;cam.position.y+=(Math.random()-.5)*W.shk}W.shk*=Math.exp(-dt*4);
- cam.aspect=w/h;cam.setViewOffset(w,h,W.view[0]/2,W.view[1]/2-(W.view[1]>1?60:0),w,h);cam.updateMatrixWorld();
+ cam.aspect=w/h;cam.setViewOffset(w,h,W.view[0]/2,(W.view[1]-top)/2,w,h);cam.updateMatrixWorld();
  W.scene.fog.density=.011/Math.sqrt(k);
  /* 粒子 */
  const pa=W.pts.geometry.attributes.position,ca=W.pts.geometry.attributes.col;
@@ -193,7 +193,7 @@ W.input=function(){
  addEventListener('pointermove',e=>{if(!W.on)return;W.tx=e.clientX/innerWidth*2-1;W.ty=e.clientY/innerHeight*2-1;if(e.target!=W.cv&&!W.drag){W.hov=null;return}
   const n=ok()?hit(e):null;W.hov=n&&(!W.drag||n!=W.drag.n)?n:null;W.cv.style.cursor=n?'pointer':W.drag?'grabbing':'';
   if(W.drag){const p=n&&n!=W.drag.n?n.anchor.clone():rc.ray.intersectPlane(new THREE.Plane(V(0,1,0),-2.4),V());if(p){W.drag.mv=true;W.drag.show(p)}}});
- W.cv.addEventListener('pointerdown',e=>{if(!ok())return;const n=hit(e);if(!n)return;if(!W.onLink){W.onTap(n.key);return}W.cv.setPointerCapture(e.pointerId);const c={n,mv:false,show(p){this.end();if(p.distanceTo(n.anchor)>.5){this.c=W.cable(n.anchor,p,{sag:.8});this.c.material.uniforms.rev.value=1}},end(){this.c?.kill();this.c=null}};W.drag=c});
+ W.cv.addEventListener('pointerdown',e=>{if(W.drag||!ok())return;const n=hit(e);if(!n)return;if(!W.onLink){W.onTap(n.key);return}W.cv.setPointerCapture(e.pointerId);const c={n,mv:false,show(p){this.end();if(p.distanceTo(n.anchor)>.5){this.c=W.cable(n.anchor,p,{sag:.8});this.c.material.uniforms.rev.value=1}},end(){this.c?.kill();this.c=null}};W.drag=c});
  W.cv.addEventListener('pointerup',e=>{const d=W.drag;if(!d)return;W.endDrag();if(!ok())return;const n=hit(e);if(n&&n!=d.n)W.onLink(d.n.key,n.key);else if(n&&W.onTap)W.onTap(n.key)});
  W.cv.addEventListener('pointercancel',()=>W.endDrag());
  addEventListener('keydown',e=>{if(W.on&&W.onKey&&!sideEl.inert&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!$('#dlg').open)W.onKey(e.key)})};
