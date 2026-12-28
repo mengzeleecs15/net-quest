@@ -130,7 +130,7 @@ W.loop=function(){
  for(const m of [W.sky,W.sea,W.dust,W.rain])m.material.uniforms.t.value=t;
  const U=W.fx.uniforms;U.t.value=t%100;U.flash.value*=Math.exp(-dt*6);U.glitch.value*=Math.exp(-dt*1.9);if(U.glitch.value<.02)U.glitch.value=0;
  W.rain.visible=W.rain.material.uniforms.k.value>.01;W.sky.position.copy(cam.position).setY(0);
- W.hoverTick(dt);W.sfxTick();
+ W.hoverTick(dt);
  /* 畫倒影 */
  const R=W.R;
  if(W.sea.visible&&!W.lowfx){const m=W.mCam;m.position.copy(cam.position);m.position.y*=-1;const f=V(0,0,-1).applyQuaternion(cam.quaternion),u=V(0,1,0).applyQuaternion(cam.quaternion);f.y*=-1;u.y*=-1;m.up.copy(u);m.lookAt(m.position.clone().add(f));m.updateMatrixWorld();m.projectionMatrix.copy(cam.projectionMatrix);m.projectionMatrix.elements[8]*=-1; /* 鏡射後左右相反，畫面偏移也要反過來 */
@@ -148,7 +148,7 @@ W.loop=function(){
  if(document.visibilityState=='visible'&&raw<.5){W.ft=(W.ft||.016)*.97+raw*.03;if(++W.fc>150&&W.ft>.03){W.fc=0;W.ft=.016;if((W.maxPR||1.75)>1){W.maxPR=1;W.size()}else if(!W.lowfx)W.lowfx=true;else if(W.maxPR>.7){W.maxPR=.7;W.size()}}}
 };
 W.open=function(){W.ses=G;document.body.classList.add('is3d');const was=W.on;W.on=true;W.last=performance.now();W.fc=0;W.shk=0;W.mx=W.my=W.tx=W.ty=0;W.eye=V(0,10,30);W.tgt=V();W.yr.textContent='';W.yrv=0;W.fx.uniforms.fade.value=1;W.fx.uniforms.glitch.value=0;W.clear();W.size();W.view=W.pad;if(!was)requestAnimationFrame(W.loop)};
-W.close=function(){W.on=false;W.clear();document.body.classList.remove('is3d');W.hush()};
+W.close=function(){W.on=false;W.clear();document.body.classList.remove('is3d')};
 W.clear=function(){W.anim=[];W.labels.forEach(l=>l.el.remove());W.labels=[];W.nodes=[];W.onTap=W.onLink=W.onKey=null;W.sel=W.hov=null;W.endDrag();W.pl.forEach(l=>l.intensity=0);W.P.forEach(p=>p.l=0);W.rain.material.uniforms.k.value=0;W.sea.material.uniforms.isl.value.forEach(v=>v.set(0,0,0,0));
  W.root.traverse(o=>{if(o.geometry&&!o.geometry.keep)o.geometry.dispose();for(const m of [o.material||[]].flat())if(!m.keep){m.map?.dispose();m.dispose()}});W.root.clear();W.icount=0};
 
@@ -210,8 +210,3 @@ W.tone=(f,dur=.5,v=.08,type='sine',f1=f)=>{if(S.mute)return;const a=W.ctx();if(!
 W.whoosh=(d=.6,a=300,b=1800,v=.16)=>W.noise(d,a,b,v,'bandpass',.8);
 W.thunder=()=>{W.noise(.25,5000,900,.4,'lowpass');W.noise(2.2,320,40,.6);W.tone(70,1.4,.25,'sine',28)};
 W.chime=i=>{const f=[262,294,330,392,440,523,587,659,784,880][i%10];W.tone(f,.9,.09,'triangle');W.tone(f*2,1.3,.03)};
-W.sfxTick=()=>{if(!ac)return;if(!W.pad0){const a=ac,m=W.pad0=a.createGain();m.gain.value=0;m.connect(a.destination);const b=a.createBuffer(1,a.sampleRate*4,a.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<d.length;i++){l=l*.98+(Math.random()*2-1)*.02;d[i]=l*4}const s=a.createBufferSource(),g=a.createGain();s.buffer=b;s.loop=true;g.gain.value=.3;s.connect(g).connect(m);s.start();const f=a.createBiquadFilter();f.frequency.value=520;f.connect(m);W.osc=[110,164.8,220,277.2].map((q,i)=>{const o=a.createOscillator(),v=a.createGain();o.type=i%2?'triangle':'sawtooth';o.frequency.value=q;o.detune.value=i*4-6;v.gain.value=.05;o.connect(v).connect(f);o.start();return o})}
- const ch={dusk:[110,164.8,220,277.2],night:[98,146.8,220,293.7],home:[130.8,164.8,196,246.9],storm:[87.3,130.8,174.6,207.7],dawn:[130.8,196,261.6,329.6],early:[110,164.8,246.9,277.2],city:[116.5,174.6,220,293.7],late:[92.5,138.6,185,220],morn:[130.8,196,261.6,329.6],day:[146.8,220,293.7,370],space:[82.4,123.5,185,246.9]}[W.mood];if(ch&&W.chm!=W.mood){W.chm=W.mood;W.osc.forEach((o,i)=>o.frequency.setTargetAtTime(ch[i],ac.currentTime,.8))}
- W.pad0.gain.setTargetAtTime(S.mute||document.hidden?0:.32,ac.currentTime,.4)};
-W.hush=()=>{if(W.pad0)W.pad0.gain.setTargetAtTime(0,ac.currentTime,.2)};
-document.addEventListener('visibilitychange',()=>{if(document.hidden)W.hush()});
