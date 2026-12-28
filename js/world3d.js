@@ -149,11 +149,13 @@ W.clear=function(){W.anim=[];W.labels.forEach(l=>l.el.remove());W.labels=[];W.no
 
 /* ---------- 導演：情緒、鏡頭、換幕、年代 ---------- */
 const uS=()=>W.sky.material.uniforms;
+/* 移除並釋放一次性的物件；標了 keep 的共用資源不動 */
+W.gone=o=>{o.removeFromParent();o.traverse(x=>{if(x.geometry&&!x.geometry.keep)x.geometry.dispose();for(const m of [x.material||[]].flat())if(!m.keep){m.map?.dispose();m.dispose()}})};
 W.setMood=function(a,b=a,k=1){const A=MOOD[a],B=MOOD[b],C=n=>new THREE.Color(A[n]).lerp(new THREE.Color(B[n]),k),N=n=>A[n]+(B[n]-A[n])*k,u=uS();for(const n of ['top','mid','bot','sun'])u[n].value.copy(C(n));u.stars.value=N('stars');u.cloud.value=N('cloud');u.sd.value.set(...A.sd.map((v,i)=>v+(B.sd[i]-v)*k)).normalize();
  W.sea.material.uniforms.deep.value.copy(C('deep'));W.sea.visible=B.sea>0;W.scene.fog.color.copy(C('bot'));W.hemi.color.copy(C('mid')).lerp(new THREE.Color('#fff'),.45);W.hemi.groundColor.copy(C('deep'));W.hemi.intensity=N('hemi')*1.5;W.key.color.copy(C('key'));W.key.intensity=N('li')*1.25;W.rim.color.copy(C('sun'));W.rim.intensity=N('li')*1.3;W.rim.position.copy(u.sd.value).multiplyScalar(40);W.mood=b};
 W.bake=()=>{const s=new THREE.Scene,m=W.sky.clone();m.position.set(0,0,0);s.add(m);W.pm=W.pm||new THREE.PMREMGenerator(W.R);W.envRT?.dispose();W.envRT=W.pm.fromScene(s,0,.1,1000);W.scene.environment=W.envRT.texture};
 W.moodTo=(m,ms)=>{const a=W.mood,id=W.mid=(W.mid||0)+1;return tween(ms,k=>{if(id==W.mid)W.setMood(a,m,k)}).then(()=>{if(id==W.mid)W.bake()})};
-W.shot=(p,q,ms=1600)=>{const a=W.eye.clone(),b=W.tgt.clone(),P=V(...p),Q=V(...q),id=W.sid=(W.sid||0)+1;return tween(ms,k=>{if(id!=W.sid)return;k=k*k*(3-2*k);W.eye.lerpVectors(a,P,k);W.tgt.lerpVectors(b,Q,k)})};
+W.shot=(p,q,ms=1600)=>{if(calm){W.sid=(W.sid||0)+1;W.eye.set(...p);W.tgt.set(...q);return wait(1)}const a=W.eye.clone(),b=W.tgt.clone(),P=V(...p),Q=V(...q),id=W.sid=(W.sid||0)+1;return tween(ms,k=>{if(id!=W.sid)return;k=k*k*(3-2*k);W.eye.lerpVectors(a,P,k);W.tgt.lerpVectors(b,Q,k)})};
 W.year=(n,t)=>{const a=W.yrv||n;W.yrv=n;return tween(900,k=>W.yr.innerHTML=`<b>${Math.round(a+(n-a)*k)}</b><span>${t}</span>`)};
 W.act=async function({year,cap,mood,build,from,to,ms=2600,fog}){
  const f=W.fx.uniforms.fade;if(f.value<1){side('');W.whoosh(.7,300,60,.12);await tween(550,k=>f.value=k)}
@@ -165,7 +167,7 @@ W.unlabel=l=>{l.el.remove();W.labels=W.labels.filter(x=>x!=l)};
 /* ---------- 特效 ---------- */
 W.emit=(p,{n=20,c='#f0c65a',v=3,l=1,s=.35,g=3,up=0,d=.8,r=0}={})=>{c=new THREE.Color(c);for(let i=0;i<n;i++){const a=Math.random()*6.283,z=Math.random()*2-1,q=Math.sqrt(1-z*z),w=v*(.35+Math.random()*.65),o=W.P[W.pi=(W.pi+1)%W.PN];Object.assign(o,{x:p.x+(Math.random()-.5)*r,y:p.y+(Math.random()-.5)*r,z:p.z+(Math.random()-.5)*r,vx:q*Math.cos(a)*w,vy:z*w+up,vz:q*Math.sin(a)*w,l:l*(.5+Math.random()*.5),m:l,s:s*(.5+Math.random()*.8),g,d,c})}};
 W.ripple=(x,z)=>{const a=W.sea.material.uniforms.rip.value;W.ri=((W.ri||0)+1)%8;a[W.ri].set(x,z,W.t)};
-W.ring=(p,c='#f0c65a',r=6,ms=900)=>{const m=new THREE.Mesh(new THREE.RingGeometry(.86,1,64).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:new THREE.Color(c).multiplyScalar(3),transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));m.position.copy(p);W.root.add(m);return tween(ms,k=>{m.scale.setScalar(.2+r*k);m.material.opacity=1-k}).then(()=>{W.root.remove(m)})};
+W.ring=(p,c='#f0c65a',r=6,ms=900)=>{const m=new THREE.Mesh(new THREE.RingGeometry(.86,1,64).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:new THREE.Color(c).multiplyScalar(3),transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));m.position.copy(p);W.root.add(m);return tween(ms,k=>{m.scale.setScalar(.2+r*k);m.material.opacity=1-k}).then(()=>W.gone(m))};
 W.arc=(a,b,h=2)=>new THREE.QuadraticBezierCurve3(a.clone(),a.clone().lerp(b,.5).add(V(0,h*2,0)),b.clone());
 W.shake=v=>W.shk=Math.max(W.shk,v);
 W.glitch=v=>W.fx.uniforms.glitch.value=calm?v*.25:v;
@@ -173,7 +175,7 @@ W.bolt=async function(p){
  const g=new THREE.Group,m=new THREE.MeshBasicMaterial({color:new THREE.Color(7,9,10),fog:false,transparent:true}),mk=(a,b,r,j)=>{const q=[];for(let i=0;i<=9;i++){const v=a.clone().lerp(b,i/9);if(i&&i<9){v.x+=(Math.random()-.5)*j;v.z+=(Math.random()-.5)*j}q.push(v)}const c=new THREE.CurvePath;for(let i=0;i<9;i++)c.add(new THREE.LineCurve3(q[i],q[i+1]));g.add(new THREE.Mesh(new THREE.TubeGeometry(c,60,r,5),m));return q};
  const top=p.clone().add(V(3,24,-3)),q=mk(top,p,.1,3.2);for(const i of [3,5,6])mk(q[i],q[i].clone().add(V((Math.random()-.5)*10,-6,(Math.random()-.5)*5)),.04,1.8);
  W.root.add(g);W.fx.uniforms.flash.value=calm?.1:.42;W.shake(.9);W.thunder();const L=W.pl[1];L.color.set('#cfeaf2');L.position.copy(p).add(V(0,2,2));W.emit(p,{n:130,c:'#ffd9a0',v:11,l:1.3,s:.32,g:9});W.emit(p,{n:40,c:'#bfe6f2',v:5,l:.8,s:.8,g:0});W.ripple(p.x,p.z);W.ring(p.clone().setY(.3),'#cfeaf2',9,800);
- await tween(520,k=>{m.opacity=calm?1-k:(1-k)*(Math.random()<.25?.35:1);L.intensity=600*(1-k)});L.intensity=0;W.root.remove(g)};
+ await tween(520,k=>{m.opacity=calm?1-k:(1-k)*(Math.random()<.25?.35:1);L.intensity=600*(1-k)});L.intensity=0;W.gone(g)};
 
 /* ---------- 點選與拖線 ---------- */
 W.input=function(){
@@ -183,7 +185,7 @@ W.input=function(){
  addEventListener('pointermove',e=>{if(!W.on)return;W.tx=e.clientX/innerWidth*2-1;W.ty=e.clientY/innerHeight*2-1;if(e.target!=W.cv&&!W.drag){W.hov=null;return}
   const n=ok()?hit(e):null;W.hov=n&&(!W.drag||n!=W.drag.n)?n:null;W.cv.style.cursor=n?'pointer':W.drag?'grabbing':'';
   if(W.drag){const p=n&&n!=W.drag.n?n.anchor.clone():rc.ray.intersectPlane(new THREE.Plane(V(0,1,0),-2.4),V());if(p){W.drag.mv=true;W.drag.show(p)}}});
- W.cv.addEventListener('pointerdown',e=>{if(!ok())return;const n=hit(e);if(!n)return;if(!W.onLink){W.onTap(n.key);return}W.cv.setPointerCapture(e.pointerId);const c={n,mv:false,show(p){this.end();if(p.distanceTo(n.anchor)>.5){this.c=W.cable(n.anchor,p,{sag:.8});this.c.material.uniforms.rev.value=1}},end(){if(this.c){W.root.remove(this.c);this.c.geometry.dispose();this.c.material.dispose();this.c=null}}};W.drag=c});
+ W.cv.addEventListener('pointerdown',e=>{if(!ok())return;const n=hit(e);if(!n)return;if(!W.onLink){W.onTap(n.key);return}W.cv.setPointerCapture(e.pointerId);const c={n,mv:false,show(p){this.end();if(p.distanceTo(n.anchor)>.5){this.c=W.cable(n.anchor,p,{sag:.8});this.c.material.uniforms.rev.value=1}},end(){this.c?.kill();this.c=null}};W.drag=c});
  W.cv.addEventListener('pointerup',e=>{const d=W.drag;if(!d)return;W.endDrag();if(!ok())return;const n=hit(e);if(n&&n!=d.n)W.onLink(d.n.key,n.key);else if(n&&W.onTap)W.onTap(n.key)});
  W.cv.addEventListener('pointercancel',()=>W.endDrag());
  addEventListener('keydown',e=>{if(W.on&&W.onKey&&!sideEl.inert&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!$('#dlg').open)W.onKey(e.key)})};

@@ -18,10 +18,14 @@ let G={dead:true};
 function tween(ms,fn){const g=G,t0=performance.now();ms*=slow;return new Promise(r=>{(function f(){if(g.dead)return;const k=Math.min(1,(performance.now()-t0)/ms);fn(k<.5?2*k*k:1-2*(1-k)*(1-k));k<1?requestAnimationFrame(f):r()})()})}
 const wait=ms=>tween(ms,()=>{});
 function say(t,c=''){sayEl.className=c;sayEl.innerHTML=t;if(c=='bad')beep(220,165);if(c=='ok')beep(523,659,784)}
-function side(h){const k=document.activeElement?.dataset?.k;sideEl.innerHTML=h;if(k)sideEl.querySelector(`[data-k="${k}"]`)?.focus({preventScroll:true})}
+/* 面板重畫或鎖住後，把鍵盤焦點還給原本的按鈕；找不到就給第一個可用的 */
+let fk=null;
+const focusKey=()=>{const a=document.activeElement;return a==document.body?fk:sideEl.contains(a)?a.dataset.k??null:null};
+function refocus(){if(fk===null||sideEl.inert||document.activeElement!=document.body)return;const b=sideEl.querySelector(`[data-k="${fk}"]:not(:disabled)`)||sideEl.querySelector('.go:not(:disabled)')||sideEl.querySelector('button:not(:disabled)');if(b){b.focus({preventScroll:true});fk=null}}
+function side(h){fk=focusKey();sideEl.innerHTML=h;refocus()}
 const on=(k,f)=>{const b=sideEl.querySelector(`[data-k="${k}"]`);if(b)b.onclick=f};
 const next=(h,l='繼續')=>new Promise(r=>{hints();side(h+`<button class="go" data-k="next">${l}</button>`);on('next',r)});
-async function busy(f){sideEl.inert=true;hintB.disabled=true;hintEl.inert=true;await f();sideEl.inert=false;hintEl.inert=false;hintB.disabled=!H.length}
+async function busy(f){fk=focusKey();sideEl.inert=true;hintB.disabled=true;hintEl.inert=true;await f();sideEl.inert=false;hintEl.inert=false;hintB.disabled=!H.length;refocus()}
 let H=[],hi=0,demo=null;
 function hints(l=[],d=null){H=l;hi=0;demo=d;hintEl.hidden=true;hintEl.innerHTML='';hintB.disabled=!l.length;hintB.textContent='提示'}
 hintB.onclick=()=>{if(hi<H.length){hintEl.hidden=false;hintEl.insertAdjacentHTML('beforeend',`<p><b>提示 ${hi+1}</b>　${H[hi++]}</p>`);

@@ -19,10 +19,10 @@ async function level2(){
   box(W.root,3.75,RH*2+.3,.14,mat('#31474b'),0,1+RH,-1.9);for(const x of [-1.2,-.8,1])cyl(W.root,.1,.1,RH*2,8,mat('#a8753f',{metalness:.6,roughness:.35}),x,1+RH,-1.7);box(W.root,3.8,.16,3.9,o,0,1.08,-.1);
   hub=new THREE.Group;hub.position.set(0,4.75,.2);W.root.add(hub);box(hub,2.9,1.7,1.3,mat('#1c2e33',{roughness:.4}),0,0,0);box(hub,3,.12,1.4,mat(C3.gold,{metalness:.4,roughness:.35}),0,.86,0);const L=mesh(geo('pl',()=>new THREE.PlaneGeometry(1,1)),M3.lights(),hub,0,.3,.66);L.scale.set(2.5,.7,1);L.castShadow=false;hub.p=.6;W.anim.push((t,dt)=>{L.material.uniforms.t.value=t;L.material.uniforms.pw.value=hub.p;hub.p+=(.6-hub.p)*dt*2});
   mesh(M3.gable(17.6,2.5,5.2),mat(C3.red),W.root,0,Y2+RH+.07,0);for(const k of [-1,1]){box(W.root,.7,1.6,.7,mat('#a5684c'),k*4.6,Y2+RH+2,-.6);const q=mesh(geo('attic',()=>new THREE.CircleGeometry(.5,24)),glow('#ffc672',1.4),W.root,0,Y2+RH+1.05,2.63);q.castShadow=false}
-  for(const p in D){const [,,x,y]=D[p],s=Math.sign(x),a=p==3?V(x+1.2,y+1.2,.5):p==4?V(x-.6,y+1.5,.4):V(x-s*1.9,y+1.45,-.2);PT[p]=a;const c=cb[p]=W.cable(SW,a,{r:.06,curve:new THREE.CatmullRomCurve3([SW.clone().add(V(s*.9,y>3?.1:-.45,-.25)),V(s*1.75,y+.45,1.5),V(x-s*2.6,y+.32,1.7),V(a.x+s*.15,y+.34,1.5),a],false,'catmullrom',.35)});c.material.uniforms.rev.value=1;c.material.uniforms.k.value=.55}
+  for(const p in D){const [,,x,y]=D[p],s=Math.sign(x),a=p==3?V(x+1.2,y+1.2,.5):p==4?V(x-.6,y+1.5,.4):V(x-s*1.9,y+1.45,-.2);PT[p]=a;const c=cb[p]=W.cable(SW,a,{r:.06,curve:new THREE.CatmullRomCurve3([V(-.96+(p-1)*.64,4.35,.92),V(-.96+(p-1)*.64,y>3?4.5:3.9,1.5),V(s*1.75,y+.45,1.6),V(x-s*2.6,y+.32,1.7),V(a.x+s*.15,y+.34,1.5),a],false,'catmullrom',.35)});c.material.uniforms.rev.value=1;c.material.uniforms.k.value=.55}
   M3.lampost(-11,3.6);M3.lampost(11,3.6);for(const [x,z] of [[-11.6,-2],[11.8,-2.4],[-10,-4.6],[10.4,-4.8]])M3.pine(W.root,x,z,1.3,1);M3.fence(-12,-9.6,3);M3.fence(9.6,12,3);
   for(const [i,x] of [[1,-SX],[2,SX]]){const l=W.pl[i];l.color.set('#ffb765');l.position.set(x,5.2,2.8);l.intensity=24}};
- const lb={},names=(open,port)=>{for(const p in D){if(lb[p])W.unlabel(lb[p]);const [n,c,x,y]=D[p];lb[p]=W.label(`${open||p==1?n+(p==1?' .10':p==2?' .20':''):'？？？'} <b class="mac">${c}</b>${port?`　孔 ${p}`:''}`,V(x,y+RH-.42,2.7),'plate')}};
+ const lb={},names=(open,port)=>{for(const p in D){if(lb[p])W.unlabel(lb[p]);const [n,c,x,y]=D[p];lb[p]=W.label(`<span class="${port?'nm':''}">${open||p==1?n+(p==1?' .10':p==2?' .20':''):'？？？'} </span><b class="mac">${c}</b>${port?`　孔 ${p}`:''}`,V(x,y+RH-.42,2.7),'plate')}};
  /* 送一包：a 房間 → 交換器 → b 房間 */
  const inn=(p,o,ms=620)=>{cb[p].material.uniforms.k.value=1.4;return W.run(o,[[cb[p],true]],ms).then(()=>{cb[p].material.uniforms.k.value=.55;hub.p=3;W.tone(520,.1,.05,'square')})},
   out=(p,o,ms=620)=>{const c=cb[p];c.material.uniforms.k.value=1.4;return W.run(o,[[c,false]],ms,{li:p>2?0:80}).then(()=>c.material.uniforms.k.value=.55)},
@@ -32,9 +32,9 @@ async function level2(){
 
  /* 一、找人 */
  say('');side('<h2>兩種地址</h2>');
- await W.act({mood:'home',from:[[-24,3,20],[-4,3,0]],to:[[0,7.4,25],[0,4.9,0]],ms:4200,build(){build();names(false)}});await R[1].swing();R[1].who.no();
+ await W.act({mood:'home',from:[[-24,3,20],[-4,3,0]],to:[[0,7.4,25],[0,4.9,0]],ms:4200,build(){build();names(false);W.label('交換器',V(0,3.35,1.6),'low')}});await R[1].swing();R[1].who.no();
  say('<b>阿嬤：</b>「我知道小美的 IP 是 192.168.1.20，可是交換器說它只認得機器上的編號？」');
- await next('<h2>兩種地址</h2><p>每張網路卡出廠時都有一組編號，圖上用橘字表示，例如 <b class="mac">B2</b>。</p><p class="mute">真正的編號比較長，像 3C-22-FB-A1-07-9E，這裡縮短成兩個字。</p><p>你手上只有 IP，卻要先知道對方的編號才能送。</p>','幫阿嬤找人');
+ await next('<h2>兩種地址</h2><p>每張網路卡出廠時都有一組編號，圖上用橘字表示，例如 <b class="mac">B2</b>。</p><p class="mute">真正的編號比較長，像 3C-22-FB-A1-07-9E，這裡縮短成兩個字。上一站為了簡單，先讓交換器看 IP，其實它看的是這組編號。</p><p>你手上只有 IP，卻要先知道對方的編號才能送。</p>','幫阿嬤找人');
  let asked=false;const press=k=>{const b=sideEl.querySelector(`[data-k="${k}"]:not(:disabled)`);if(b&&!sideEl.inert)b.click()};
  const taps=()=>{for(const p in D){const [,,x,y]=D[p];const n=W.node(+p,V(x,y,0),PT[p],3,RH-.3,0);n.hit.geometry=new THREE.BoxGeometry(RW,RH-.2,RD+.4)}};taps();
  W.onTap=p=>p>1&&press('go'+D[p][1]);
@@ -53,7 +53,7 @@ async function level2(){
  const Q=[[1,2],[2,1],[4,3],[1,4]],tb={};let r=0,wt=null,wl=null;const lamp={};names(true,true);W.shot([0,6.2,20.5],[0,4.9,0],1800);
  for(const p of [1,2,3,4]){const o=ball(hub,.13,new THREE.MeshBasicMaterial({color:'#24383c'}),-.96+(p-1)*.64,-.4,.68,2);o.castShadow=false;lamp[p]=o;const l=W.label(p,hub.position.clone().add(V(-.96+(p-1)*.64,-.68,.75)),'port')}
  say('交換器剛開機，什麼都不記得。你來決定每一包要從哪個孔送出去。');
- const come=async()=>{const [f,t]=Q[r];wt=mail();await inn(f,wt);wt.position.set(0,6.25,1.6);wt.rotation.set(0,0,0);wl=W.label(`${D[f][1]} 給 ${D[t][1]}`,()=>wt.position.clone().add(V(0,.75,0)),'big gold')};await busy(come);
+ const come=async()=>{const [f,t]=Q[r];wt=mail();await inn(f,wt);wt.position.set(0,6.25,1.6);wt.rotation.set(0,0,0);wl=W.label(`${D[f][1]} 給 ${D[t][1]}`,()=>wt.position.clone().add(V(0,.75,0)),'big gold frame')};await busy(come);
  W.onTap=p=>press('go'+p);
  await task(()=>{const [f,t]=Q[r];return{h:`<h2>第 ${r+1} 包，從孔 ${f} 進來</h2><p>寄件 <b class="mac">${D[f][1]}</b>，收件 <b class="mac">${D[t][1]}</b></p><table><tr><th>記得的編號</th><th>在哪個孔</th></tr>${Object.keys(tb).map(k=>`<tr><td>${k}</td><td>孔 ${tb[k]}</td></tr>`).join('')||'<tr><td colspan="2">（還沒有紀錄）</td></tr>'}</table><p>從哪裡送出去？也可以點房間。</p><div class="seg">${[1,2,3,4].filter(p=>p!=f).map(p=>`<button data-k="go${p}">孔 ${p}</button>`).join('')}<button data-k="goall">其他孔全送</button></div>`,
   b:Object.fromEntries([1,2,3,4,'all'].map(p=>['go'+p,async(ok,draw)=>{const know=tb[D[t][1]],home=()=>{wt.position.set(0,6.25,1.6);wt.rotation.set(0,0,0);W.root.add(wt)};
@@ -69,6 +69,6 @@ async function level2(){
  say('<b>阿嬤：</b>「小美換了新電腦，IP 一樣是 .20，可是我又傳不過去了！」');
  await quiz('問題出在哪？','阿嬤的電腦還記著「.20 就是 B2」。新電腦的編號是 <b class="mac">E5</b>。',[['幫小美換一個新的 IP',false,'IP 沒有錯，換了反而要通知所有人。'],['清掉舊紀錄，重新喊一次「誰是 .20？」',true,'對。小美會回答 E5，紀錄更新後就通了。實際上這種紀錄過一陣子也會自動過期。'],['把阿嬤的網路線換掉',false,'線是好的，只是阿嬤的電腦還在找已經不在的 B2。']],['IP 沒變，變的是什麼？','紀錄裡的 B2 已經過時了，要怎麼得到新的編號？']);
  {const go=async()=>{const m=mail();await inn(1,m);rm(m);W.ring(V(0,4.75,1.4),C3.gold,7);await Promise.all([2,3,4].map(async p=>{const q=mail();await out(p,q);rm(q)}));const l=W.label('是我！現在是 E5',V(SX,Y2+2.35,2.8),'talk');const q=mail();await inn(2,q);await out(1,q);yes(1,q);await wait(900);W.unlabel(l)};go()}
- await next('<h2>為什麼要兩種地址</h2><p>MAC 像身分證字號，跟著機器走。IP 像住址，跟著位置走。最後一小段路由 MAC 送達，長途則靠 IP。</p>','完成這一站');
+ await next('<h2>為什麼要兩種地址</h2><p>MAC 像身分證字號，跟著機器走。IP 像住址，跟著位置走。IP 指出最終要去哪裡，途中的每一小段，則靠 MAC 交到下一台手上。</p>','完成這一站');
  finish(2,'IP 說明要去哪裡，MAC 說明是哪一台機器。不知道 MAC，就用 ARP 問大家。',['MAC 位址','ARP','交換器','廣播']);
 }
