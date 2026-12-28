@@ -1,0 +1,21 @@
+"use strict";
+/* ---------- 第 13 站：防火牆（平面備用版） ---------- */
+async function level13flat(){
+ const G0=[90,180],W=[330,180],B=[530,180],base=()=>{stage.innerHTML=line('M90 180H530')+`<circle cx="90" cy="180" r="36" fill="var(--paper)" stroke="var(--ink)" stroke-width="3"/>`+txt(90,187,'外面')+`<path d="M330 60V145M330 215V310" stroke="var(--c4)" stroke-width="22"/>`+txt(330,45,'防火牆')+srv(530,180,'鎮公所網站')};
+ const pass=h=>land([G0,W,B],h,450),stop=async h=>{const g=await fly([G0,[285,180]],h,450);beep(150);await drop(g)};
+ base();say('<b>鎮長：</b>「有人半夜一直在試我們伺服器的門把！」');
+ await next('<h2>每個連接埠都是一扇門</h2><p>伺服器會在不同的連接埠等人來，像一棟樓有很多扇門。不該開的門就要關好。</p>','決定誰能進來');
+ const P=[[443,'網站（HTTPS）','all'],[22,'遠端管理（SSH）','office'],[3306,'資料庫','none']],an={443:'none',22:'all',3306:'all'};
+ await task(()=>{base();return{h:`<h2>三扇門</h2>${P.map(([p,t])=>`<b>${p}</b>　${t}${seg('p'+p,[['all','所有人'],['office','只有辦公室'],['none','都不行']],an[p])}`).join('')}<p class="mute">資料庫只給同一台機器上的網站使用。</p>`+goBtn('開門測試'),b:{...Object.fromEntries(P.flatMap(([p])=>['all','office','none'].map(m=>[`p${p}:${m}`,()=>an[p]=m]))),go:async ok=>{const T=[['居民',443,1],['辦公室',22,1],['駭客',22,0],['駭客',3306,0],['辦公室',3306,0]];for(const [w,p,good] of T){const y=an[p]=='all'||an[p]=='office'&&w=='辦公室';await(y?pass:stop)(tag(`${w} ${p}`));if(y!=!!good)return say(y?(w=='駭客'?`駭客從 ${p} 進來了！不是所有人都該能走這扇門。`:'資料庫沒有必要讓外面連，連辦公室也不用。門開得愈少愈好。'):w=='居民'?'居民連不上網站了！443 是給大家用的。':'管理員從辦公室也進不去，沒辦法維修。','bad')}say('該進的進得來，不該進的都擋下了。','ok');ok()}}}},['網站本來就是給所有居民看的。','遠端管理只有自己人需要，資料庫外面完全不需要碰。','443 所有人、22 只有辦公室、3306 都不行。'],()=>Object.assign(an,{443:'all',22:'office',3306:'none'}));
+ await next('<h2>只開需要的門</h2>'+learn(['防火牆']),'規則要排隊');
+ let R=['deny','web','ban'];const RT={ban:'擋：來自 203.0.113.66',web:'放行：任何人到 443',deny:'擋：其他全部'};
+ say('防火牆<b>從上往下</b>看規則，遇到第一條符合的就執行，後面的不再看。203.0.113.66 是已知的壞人。');
+ await task(()=>{base();return{h:`<h2>排出正確順序</h2>${R.map((k,i)=>`<div class="row" style="margin:8px 0;flex-wrap:nowrap"><span style="flex:1"><b>${i+1}.</b> ${RT[k]}</span><button data-k="u${k}" ${i?'':'disabled'} aria-label="把「${RT[k]}」往上移">上移</button></div>`).join('')}`+goBtn('測試規則'),b:{...Object.fromEntries(R.map((k,i)=>['u'+k,()=>{if(i)[R[i-1],R[i]]=[R[i],R[i-1]]}])),go:async ok=>{const run=bad=>R.find(k=>k=='deny'||k=='web'||k=='ban'&&bad),a=run(false),b=run(true);await(a=='web'?pass:stop)(tag('居民'));if(a!='web')return say('居民被第 '+(R.indexOf(a)+1)+' 條「其他全部」擋住了，後面的放行規則根本沒機會執行。','bad');await(b=='web'?pass:stop)(tag('.66','#f2cfc4'));if(b=='web')return say('壞人先符合了「任何人到 443」，就被放行了，輪不到擋他的那條。','bad');say('壞人被擋，居民通過，剩下的一律拒絕。','ok');ok()}}}},['「其他全部」放在前面，後面的規則就都沒用了。','愈特殊的規則放愈上面。','順序：擋 .66、放行 443、擋其他全部。'],()=>R=['ban','web','deny']);
+ await next('<h2>特例在前，通則在後</h2><p>最後一條「其他全部擋下」是好習慣，沒想到的情況就會預設擋住。</p>','警報響了');
+ const S0=[['居民甲',3],['居民乙',5],['圖書館',40],['殭屍 1',120],['殭屍 2',130],['殭屍 3',120],['殭屍 4',125]];let lim=200;
+ const bars=()=>{const tot=S0.reduce((a,[,n])=>a+(n<=lim?n:0),0);stage.innerHTML=S0.map(([t,n],i)=>{const y=34+i*36,ok=n<=lim;return left(14,y+7,t)+`<rect x="100" y="${y-12}" width="${n*2.4}" height="24" fill="${ok?'var(--c2)':'#e3a797'}"/>`+left(108+n*2.4,y+7,`${n}${ok?'':' 擋下'}`)}).join('')+`<path d="M${100+lim*2.4} 14V266" stroke="var(--c1)" stroke-width="4" stroke-dasharray="7 5"/>`+left(14,310,`進到伺服器：每秒 ${tot} 個`,'font-weight="700"')+left(14,342,'伺服器最多撐：每秒 100 個');return tot};
+ say('大量被駭客控制的電腦（俗稱殭屍電腦）同時湧入，網站快撐不住了！設一條線，超過的來源就擋下。');
+ await task(()=>({h:`<h2>每個來源的上限</h2><p>每秒最多 <b id="lm">${lim}</b> 個請求</p><input type="range" id="lr" min="1" max="200" value="${lim}" aria-label="每秒上限"><p>目標：總量在 100 以內，而且正常居民都進得來。</p>`+goBtn('套用'),after:()=>{bars();$('#lr').oninput=e=>{lim=+e.target.value;$('#lm').textContent=lim;bars()}},b:{go:async ok=>{const t=bars();await wait(300);if(t>100)return say(`每秒還有 ${t} 個湧進來，伺服器撐不住。`,'bad');if(lim<40)return say('圖書館被誤擋了！那裡很多人共用一個對外地址（記得第 4 站嗎），所以流量比較大，但都是正常人。','bad');say('殭屍被擋下，居民和圖書館都正常。','ok');ok()}}}),['紅線右邊的來源會被擋下。','圖書館有 40，殭屍都在 120 以上。','設在 40 到 119 之間都可以。'],()=>lim=80);
+ await next('<h2>你剛才擋下的攻擊</h2>'+learn(['DDoS','速率限制'])+'<p style="margin-top:10px" class="mute">真正的大型攻擊可能來自幾十萬個來源，每個都很慢，流量也可能先塞爆線路，通常要靠上游業者或專門的服務一起擋。</p>','完成這一站');
+ finish(13,'只開需要的門，特殊規則放前面，其餘一律擋下。擋攻擊時，也要小心別誤擋正常人。',['防火牆','DDoS','速率限制']);
+}

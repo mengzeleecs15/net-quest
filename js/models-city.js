@@ -9,7 +9,7 @@ M3.skyline=(seed=1,late=false)=>{const N=130,g=geo('box',()=>new THREE.BoxGeomet
    if(abs(n.y)<.5){vec2 g=vec2((abs(n.x)>.5?w.z:w.x)*1.15,w.y*1.05),i=floor(g),f=fract(g);float h=h21(i+floor(id*3.)*.37),on=step(lit,h)*step(.2,f.x)*step(f.x,.8)*step(.25,f.y)*step(f.y,.78);float tw=step(.06,fract(h*37.+t*.02));vec3 q=h>.93?vec3(.5,.95,1.):h>.86?vec3(1.,.45,.3):vec3(1.,.72,.36);c+=q*on*tw*(.75+h*.7);}
    float d=length(cameraPosition-w);c=mix(c,fogc,(1.-exp(-d*d*.00013))*.86);gl_FragColor=vec4(c,1.);}`}),o=new THREE.InstancedMesh(g,m,N),q=new THREE.Object3D;
  for(let i=0;i<N;i++){const a=rnd(seed+i),z=-19-rnd(seed+i*3)*42,x=(a-.5)*(74+-z*1.1),h=(3+rnd(seed+i*7)**2*21)*(z>-26?.5:1);q.position.set(x,h/2-.4,z);q.scale.set(2.2+rnd(i+seed*5)*2.8,h,2.2+rnd(i*9+seed)*2.8);q.updateMatrix();o.setMatrixAt(i,q.matrix)}
- o.frustumCulled=false;W.root.add(o);W.anim.push(t=>m.uniforms.t.value=t);
+ o.frustumCulled=false;W.root.add(o);W.anim.push(t=>m.uniforms.t.value=t);W.city=m.uniforms.lit;
  /* 屋頂警示燈、空中列車、水上計程車 */
  for(let i=0;i<9;i++){const b=ball(W.root,.16,new THREE.MeshBasicMaterial({color:'#ff4a2a'}),-40+i*10+rnd(i+seed)*5,14+rnd(i*3+seed)*8,-38,1);b.castShadow=false;W.anim.push(t=>b.material.color.set('#ff4a2a').multiplyScalar(calm?1.2:.3+2*Math.max(0,Math.sin(t*1.6+i*2))**4))}
  const rail=box(W.root,110,.22,.5,mat('#2c3e44'),0,5.6,-16.5);rail.castShadow=false;for(let i=0;i<9;i++)cyl(W.root,.22,.3,6.4,8,mat('#2c3e44'),-44+i*11,2.6,-16.5).castShadow=false;
