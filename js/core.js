@@ -17,6 +17,8 @@ function beep(...fs){if(S.mute)return;try{ac=ac||new AudioContext();ac.resume();
 let G={dead:true};
 function tween(ms,fn){const g=G,t0=performance.now();ms*=slow;return new Promise(r=>{(function f(){if(g.dead)return;const k=Math.min(1,(performance.now()-t0)/ms);fn(k<.5?2*k*k:1-2*(1-k)*(1-k));k<1?requestAnimationFrame(f):r()})()})}
 const wait=ms=>tween(ms,()=>{});
+/* 給人讀字用的停頓：減少動態時也不縮短 */
+const pause=ms=>tween(ms/slow,()=>{});
 function say(t,c=''){sayEl.className=c;sayEl.innerHTML=t;if(c=='bad')beep(220,165);if(c=='ok')beep(523,659,784)}
 /* 面板重畫或鎖住後，把鍵盤焦點還給原本的按鈕；找不到就給第一個可用的 */
 let fk=null;

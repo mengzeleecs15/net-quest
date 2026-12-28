@@ -17,7 +17,7 @@ async function level14flat(){
   ['gof'+i,async(ok,draw)=>{await wait(400);if(i!=f)return say(`修了${k[0]}，但網頁還是打不開。${i<f?'問題在更後面。':'問題在更前面。'}`,'bad');const used=n;if(++c==3){for(let j=0;j<7;j++)res[j]=1;draw7();say('全鎮恢復連線！','ok');ok();return}res={};n=0;draw();say(`修好了！${used?`你檢查了 ${used} 次。`+(used>3?'試試從中間開始查，可以更快。':'很有效率。'):'沒檢查就猜中，運氣真好。'}下一通電話又來了。`,'ok')}]]))}}},
   ['從中間（第 4 個）開始查。成功的話，問題在後面。失敗的話，問題在它或更前面。','要找的是「前一個成功、這一個失敗」的交界處。','綠色勾勾的下一站如果是紅叉，那就是壞掉的地方，修它。']);
  await next('<h2>你剛才用的方法</h2>'+learn(['分段排查']),'最後回顧一次');
- const F=['電腦確認自己的 IP，判斷對方是不是同一區','向 DNS 查出網址對應的 IP','用 ARP 找到閘道，把封包交給它','NAT 換上公開地址，路由器一站一站轉送','TCP 三向交握，掉包就重寄','檢查憑證，約好密碼，開始加密','送出 HTTP 請求，帶上 Cookie','網站回應 200，照片出現在螢幕上'];stage.innerHTML=`<path d="M40 40V330" stroke="var(--c2)" stroke-width="8"/>`;say('按下網址之後，到底發生了什麼事？');
+ const F=['電腦確認自己的 IP，判斷對方是不是同一區','用 ARP 找到閘道，把封包交給它','經過閘道，向 DNS 查出網址對應的 IP','NAT 換上公開地址，路由器一站一站轉送','TCP 三向交握，掉包就重寄','檢查憑證，約好密碼，開始加密','送出 HTTP 請求，帶上 Cookie','網站回應 200，照片出現在螢幕上'];stage.innerHTML=`<path d="M40 40V330" stroke="var(--c2)" stroke-width="8"/>`;say('按下網址之後，到底發生了什麼事？');
  await busy(async()=>{for(let i=0;i<8;i++){await wait(450);stage.insertAdjacentHTML('beforeend',`<circle cx="40" cy="${36+i*41}" r="15" fill="var(--paper)" stroke="var(--c2)" stroke-width="4"/>${txt(40,43+i*41,i+1,'font-weight="700"')}`+left(68,43+i*41,F[i]));beep(400+i*50)}});
  await next('<h2>現在你看得懂了</h2><p>這八件事通常不到一秒就做完。剛開始時，這些名詞對你來說可能只是字，現在每一個你都親手做過。</p>','完成最後一站');
  finish(14,'遇到「連不上」，就把整條路切成幾段，一段一段確認，找到第一個壞掉的地方。',['分段排查']);
