@@ -17,6 +17,8 @@ const MOOD={
  early:{top:'#0c2c44',mid:'#36677c',bot:'#bd8c78',sun:'#ffa869',deep:'#0a3442',key:'#ffe2c4',sd:[-.3,.09,-1],li:2.1,hemi:1,stars:.35,cloud:.45,sea:1,haze:.75},
  morn:{top:'#1c5a7c',mid:'#4f93a4',bot:'#d3a27f',sun:'#ffcb90',deep:'#0d4756',key:'#fff0d6',sd:[.3,.16,-1],li:2.4,hemi:1.05,stars:0,cloud:.6,sea:1,haze:.7},
  day:{top:'#1d6c98',mid:'#5aa3b8',bot:'#a5c8c4',sun:'#fff0c8',deep:'#0f5362',key:'#fff6e2',sd:[-.5,.42,-1],li:2.6,hemi:1.1,stars:0,cloud:.7,sea:1,haze:.55},
+ city:{top:'#10243a',mid:'#3c6076',bot:'#d08a68',sun:'#ffb07a',deep:'#0a2c3a',key:'#ffe0c4',sd:[-.2,.1,-1],li:1.7,hemi:.95,stars:.5,cloud:.5,sea:1,haze:.6},
+ late:{top:'#02060b',mid:'#0a1f2a',bot:'#234a52',sun:'#bcd6e0',deep:'#04151c',key:'#bcd4e0',sd:[.36,.34,-1],li:1.15,hemi:.75,stars:.9,cloud:.4,sea:1,haze:.5},
  storm:{top:'#090e11',mid:'#1b282c',bot:'#3f5456',sun:'#7f9ea3',deep:'#081a1e',key:'#c4d8da',sd:[.4,.4,-1],li:1.1,hemi:.8,stars:0,cloud:1,sea:1},
  dawn:{top:'#1d5b78',mid:'#4f93a2',bot:'#c98f6c',sun:'#ffcf96',deep:'#0d4a57',key:'#fff1d8',sd:[-.3,.2,-1],li:2.1,hemi:1.05,stars:0,cloud:.6,sea:1},
  space:{top:'#010308',mid:'#02070d',bot:'#04101a',sun:'#d8ecf4',deep:'#02080c',key:'#d8ecf4',sd:[-.8,.4,-.5],li:1.5,hemi:.5,stars:1.4,cloud:0,sea:0}};
@@ -209,7 +211,7 @@ W.whoosh=(d=.6,a=300,b=1800,v=.16)=>W.noise(d,a,b,v,'bandpass',.8);
 W.thunder=()=>{W.noise(.25,5000,900,.4,'lowpass');W.noise(2.2,320,40,.6);W.tone(70,1.4,.25,'sine',28)};
 W.chime=i=>{const f=[262,294,330,392,440,523,587,659,784,880][i%10];W.tone(f,.9,.09,'triangle');W.tone(f*2,1.3,.03)};
 W.sfxTick=()=>{if(!ac)return;if(!W.pad0){const a=ac,m=W.pad0=a.createGain();m.gain.value=0;m.connect(a.destination);const b=a.createBuffer(1,a.sampleRate*4,a.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<d.length;i++){l=l*.98+(Math.random()*2-1)*.02;d[i]=l*4}const s=a.createBufferSource(),g=a.createGain();s.buffer=b;s.loop=true;g.gain.value=.3;s.connect(g).connect(m);s.start();const f=a.createBiquadFilter();f.frequency.value=520;f.connect(m);W.osc=[110,164.8,220,277.2].map((q,i)=>{const o=a.createOscillator(),v=a.createGain();o.type=i%2?'triangle':'sawtooth';o.frequency.value=q;o.detune.value=i*4-6;v.gain.value=.05;o.connect(v).connect(f);o.start();return o})}
- const ch={dusk:[110,164.8,220,277.2],night:[98,146.8,220,293.7],home:[130.8,164.8,196,246.9],storm:[87.3,130.8,174.6,207.7],dawn:[130.8,196,261.6,329.6],early:[110,164.8,246.9,277.2],morn:[130.8,196,261.6,329.6],day:[146.8,220,293.7,370],space:[82.4,123.5,185,246.9]}[W.mood];if(ch&&W.chm!=W.mood){W.chm=W.mood;W.osc.forEach((o,i)=>o.frequency.setTargetAtTime(ch[i],ac.currentTime,.8))}
+ const ch={dusk:[110,164.8,220,277.2],night:[98,146.8,220,293.7],home:[130.8,164.8,196,246.9],storm:[87.3,130.8,174.6,207.7],dawn:[130.8,196,261.6,329.6],early:[110,164.8,246.9,277.2],city:[116.5,174.6,220,293.7],late:[92.5,138.6,185,220],morn:[130.8,196,261.6,329.6],day:[146.8,220,293.7,370],space:[82.4,123.5,185,246.9]}[W.mood];if(ch&&W.chm!=W.mood){W.chm=W.mood;W.osc.forEach((o,i)=>o.frequency.setTargetAtTime(ch[i],ac.currentTime,.8))}
  W.pad0.gain.setTargetAtTime(S.mute||document.hidden?0:.32,ac.currentTime,.4)};
 W.hush=()=>{if(W.pad0)W.pad0.gain.setTargetAtTime(0,ac.currentTime,.2)};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)W.hush()});
